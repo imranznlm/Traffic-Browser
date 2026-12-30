@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>History</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --red: #d9362b;
+        --font:
+          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: #eef1f6;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(760px, calc(100% - 56px));
+        padding: 52px 0 72px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .page-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
+        box-shadow:
+          0 6px 16px rgba(10, 124, 255, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .page-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .head-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--secondary);
+      }
+
+      .btn {
+        height: 32px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--text);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.1),
+          0 1px 2px rgba(16, 24, 40, 0.05);
+        transition:
+          background 0.12s ease,
+          color 0.12s ease,
+          transform 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: #ffffff;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .btn.danger {
+        background: var(--red);
+        color: #fff;
+        box-shadow: 0 1px 3px rgba(217, 54, 43, 0.3);
+      }
+
+      .btn.danger:hover:not(:disabled) {
+        background: #c42c22;
+      }
+
+      .search-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-50%);
+        color: var(--tertiary);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 14px 0 36px;
+        border: none;
+        border-radius: 11px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.09),
+          0 1px 2px rgba(16, 24, 40, 0.04);
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
+
+      .search-input:focus {
+        background: #fff;
+        box-shadow:
+          0 0 0 3px rgba(10, 132, 255, 0.2),
+          0 0 0 1px rgba(10, 132, 255, 0.6);
+      }
+
+      .search-input::placeholder {
+        color: var(--tertiary);
+      }
+
+      .day-label {
+        margin: 20px 0 8px 6px;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--secondary);
+      }
+
+      .day-label:first-child {
+        margin-top: 0;
+      }
+
+      .group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 10px 10px 10px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.78);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 6px 20px rgba(16, 24, 40, 0.05);
+        cursor: pointer;
+        transition:
+          background 0.12s ease,
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+
+      .item:hover {
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+          0 2px 4px rgba(16, 24, 40, 0.05),
+          0 8px 24px rgba(16, 24, 40, 0.08);
+      }
+
+      .mono {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      .item-body {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .item-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-meta {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-time {
+        flex: none;
+        font-size: 11.5px;
+        color: var(--tertiary);
+        font-variant-numeric: tabular-nums;
+        padding: 0 4px 0 8px;
+      }
+
+      .item-remove {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--tertiary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition:
+          opacity 0.12s ease,
+          background 0.12s ease,
+          color 0.12s ease;
+      }
+
+      .item:hover .item-remove,
+      .item-remove:focus-visible {
+        opacity: 1;
+      }
+
+      .item-remove:hover {
+        background: rgba(217, 54, 43, 0.1);
+        color: var(--red);
+      }
+
+      .item-remove svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .empty {
+        padding: 54px 24px 58px;
+        text-align: center;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.06);
+      }
+
+      .empty-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6b8fd6;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+          0 8px 20px rgba(16, 24, 40, 0.08);
+      }
+
+      .empty-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .empty-title {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .empty-text {
+        margin: 6px auto 0;
+        max-width: 380px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.4 8a5.6 5.6 0 1 0 1.7-4" />
+            <path d="M2.3 2.3v2.9h2.9" />
+            <path d="M8 5v3.2l2.1 1.3" />
+          </svg>
+        </div>
+        <div class="head-text">
+          <h1>History</h1>
+          <div class="subtitle" id="subtitle">Pages you visit outside private tabs appear here</div>
+        </div>
+        <button id="clear-btn" class="btn" type="button">Clear all</button>
+      </header>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="7" cy="7" r="4.3" />
+            <path d="M10.4 10.4 13.6 13.6" />
+          </svg>
+          <input id="search" class="search-input" type="text" placeholder="Search history" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="content"></div>
+    </main>
+
+    <script>
+      const api = window.trafficInternal
+      const content = document.getElementById('content')
+      const searchInput = document.getElementById('search')
+      const clearBtn = document.getElementById('clear-btn')
+      const subtitle = document.getElementById('subtitle')
+      const COLORS = ['#4f8ef7', '#7a6ff0', '#00a6a6', '#e07a3f', '#d6538a', '#3d9b63', '#c9a227', '#5c7cfa']
+
+      let all = []
+      let lastJson = ''
+      let clearArmed = false
+      let clearTimer = null
+
+      function colorFor(text) {
+        let hash = 0
+        for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+        return COLORS[hash % COLORS.length]
+      }
+
+      function hostOf(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '')
+        } catch {
+          return ''
+        }
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag)
+        if (className) node.className = className
+        if (text !== undefined) node.textContent = text
+        return node
+      }
+
+      function dayKey(ts) {
+        const d = new Date(ts)
+        return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()
+      }
+
+      function dayLabel(ts) {
+        const d = new Date(ts)
+        const now = new Date()
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+        const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+        const diff = Math.round((today - day) / 86400000)
+        if (diff === 0) return 'Today'
+        if (diff === 1) return 'Yesterday'
+        const opts = { weekday: 'long', month: 'long', day: 'numeric' }
+        if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric'
+        return d.toLocaleDateString(undefined, opts)
+      }
+
+      function timeLabel(ts) {
+        return new Date(ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+      }
+
+      function emptyState(title, text, icon) {
+        const empty = el('div', 'empty')
+        const box = el('div', 'empty-icon')
+        box.innerHTML = icon
+        empty.appendChild(box)
+        empty.appendChild(el('div', 'empty-title', title))
+        empty.appendChild(el('div', 'empty-text', text))
+        return empty
+      }
+
+      const HISTORY_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.5 3.5v4.3h4.3"/><path d="M12 7.5v4.8l3.2 2"/></svg>'
+
+      function renderList() {
+        const query = searchInput.value.trim().toLowerCase()
+        const filtered = query
+          ? all.filter(
+              (e) => e.title.toLowerCase().includes(query) || e.url.toLowerCase().includes(query)
+            )
+          : all
+
+        content.textContent = ''
+
+        if (all.length === 0) {
+          content.appendChild(
+            emptyState(
+              'No browsing history yet',
+              'Pages you visit outside private tabs will show up here. Private tabs never save history.',
+              HISTORY_ICON
+            )
+          )
+          return
+        }
+
+        if (filtered.length === 0) {
+          content.appendChild(
+            emptyState('No matches', 'Nothing in your history matches “' + searchInput.value.trim() + '”.', HISTORY_ICON)
+          )
+          return
+        }
+
+        let currentKey = null
+        let group = null
+        for (const entry of filtered) {
+          const key = dayKey(entry.visitedAt)
+          if (key !== currentKey) {
+            currentKey = key
+            content.appendChild(el('div', 'day-label', dayLabel(entry.visitedAt)))
+            group = el('div', 'group')
+            content.appendChild(group)
+          }
+
+          const row = el('div', 'item')
+          row.setAttribute('role', 'link')
+          row.tabIndex = 0
+          const host = hostOf(entry.url)
+          row.title = entry.url
+          const open = () => {
+            location.href = entry.url
+          }
+          row.addEventListener('click', open)
+          row.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') open()
+          })
+
+          const mono = el('div', 'mono', (entry.title || host || '?').trim().charAt(0) || '?')
+          mono.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+          row.appendChild(mono)
+
+          const body = el('div', 'item-body')
+          body.appendChild(el('div', 'item-title', entry.title || host || entry.url))
+          body.appendChild(el('div', 'item-meta', host + (entry.url.length > 0 ? ' — ' + entry.url : '')))
+          row.appendChild(body)
+
+          row.appendChild(el('div', 'item-time', timeLabel(entry.visitedAt)))
+
+          const remove = el('button', 'item-remove')
+          remove.type = 'button'
+          remove.title = 'Remove from history'
+          remove.setAttribute('aria-label', 'Remove ' + (entry.title || entry.url) + ' from history')
+          remove.innerHTML =
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+          remove.addEventListener('click', async (event) => {
+            event.stopPropagation()
+            await api.removeHistory(entry.id)
+            await refresh(true)
+          })
+          row.appendChild(remove)
+
+          group.appendChild(row)
+        }
+      }
+
+      function updateSubtitle() {
+        subtitle.textContent =
+          all.length === 0
+            ? 'Pages you visit outside private tabs appear here'
+            : all.length.toLocaleString() + (all.length === 1 ? ' page' : ' pages') + ' visited — private tabs are never recorded'
+        clearBtn.disabled = all.length === 0
+      }
+
+      async function refresh(force) {
+        try {
+          const entries = await api.getHistory()
+          const json = JSON.stringify(entries)
+          if (force || json !== lastJson) {
+            lastJson = json
+            all = entries
+            updateSubtitle()
+            renderList()
+          }
+        } catch {
+          // bridge unavailable
+        }
+      }
+
+      searchInput.addEventListener('input', renderList)
+
+      clearBtn.addEventListener('click', async () => {
+        if (all.length === 0) return
+        if (!clearArmed) {
+          clearArmed = true
+          clearBtn.textContent = 'Click again to clear'
+          clearBtn.classList.add('danger')
+          clearTimer = setTimeout(() => {
+            clearArmed = false
+            clearBtn.textContent = 'Clear all'
+            clearBtn.classList.remove('danger')
+          }, 3000)
+          return
+        }
+        clearTimeout(clearTimer)
+        clearArmed = false
+        clearBtn.textContent = 'Clear all'
+        clearBtn.classList.remove('danger')
+        await api.clearHistory()
+        await refresh(true)
+      })
+
+      refresh(true)
+      setInterval(() => {
+        if (!document.hidden) refresh(false)
+      }, 1500)
+    </script>
+  </body>
+</html>

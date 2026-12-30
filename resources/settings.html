@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --font:
+          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: #eef1f6;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.36) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.32) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.24) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.28) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(720px, calc(100% - 56px));
+        padding: 52px 0 72px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .page-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
+        box-shadow:
+          0 6px 16px rgba(10, 124, 255, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .page-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--secondary);
+      }
+
+      .section-title {
+        margin: 24px 0 8px 6px;
+        font-size: 12.5px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+        color: var(--secondary);
+      }
+
+      .card {
+        border-radius: 18px;
+        padding: 4px 18px;
+        background: rgba(255, 255, 255, 0.8);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.07);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 14px 0;
+      }
+
+      .row + .row {
+        border-top: 1px solid rgba(60, 60, 67, 0.09);
+      }
+
+      .row-text {
+        min-width: 0;
+      }
+
+      .row-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+      }
+
+      .row-sub {
+        margin-top: 2px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--secondary);
+      }
+
+      .row-control {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .switch {
+        position: relative;
+        width: 42px;
+        height: 25px;
+        padding: 0;
+        border: none;
+        border-radius: 999px;
+        background: rgba(120, 120, 128, 0.26);
+        cursor: pointer;
+        transition: background 0.18s ease;
+      }
+
+      .switch.is-on {
+        background: #34c759;
+      }
+
+      .switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.2),
+          0 0 0 0.5px rgba(0, 0, 0, 0.04);
+        transition: transform 0.18s cubic-bezier(0.3, 0.9, 0.4, 1);
+      }
+
+      .switch.is-on .switch-thumb {
+        transform: translateX(17px);
+      }
+
+      .btn {
+        height: 30px;
+        padding: 0 13px;
+        border: none;
+        border-radius: 9px;
+        background: rgba(60, 60, 67, 0.08);
+        color: var(--text);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: rgba(60, 60, 67, 0.14);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 1px 3px rgba(10, 132, 255, 0.35);
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        background: #0077ed;
+      }
+
+      select {
+        height: 32px;
+        padding: 0 28px 0 11px;
+        border-radius: 9px;
+        border: 1px solid rgba(60, 60, 67, 0.16);
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23636366' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        outline: none;
+      }
+
+      select:focus-visible {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: rgba(52, 199, 89, 0.14);
+        color: #1f8f43;
+        font-size: 11.5px;
+        font-weight: 650;
+      }
+
+      .pill.off {
+        background: rgba(120, 120, 128, 0.14);
+        color: var(--secondary);
+      }
+
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        row-gap: 10px;
+        column-gap: 20px;
+        padding: 14px 0 16px;
+        font-size: 13px;
+      }
+
+      .about-grid dt {
+        color: var(--secondary);
+      }
+
+      .about-grid dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .path {
+        font-family: 'Cascadia Mono', Consolas, monospace;
+        font-size: 11.5px;
+        color: var(--secondary);
+        overflow-wrap: anywhere;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        transform: translate(-50%, 12px);
+        opacity: 0;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(28, 28, 30, 0.88);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 550;
+        pointer-events: none;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+        z-index: 5;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ---------- Themes ---------- */
+
+      :root {
+        --page-bg: #eef1f6;
+        --page-mesh:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.36) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.32) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.24) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.28) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+        --card-bg: rgba(255, 255, 255, 0.8);
+        --card-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.07);
+        --divider: rgba(60, 60, 67, 0.09);
+        --btn-bg: rgba(60, 60, 67, 0.08);
+        --btn-hover: rgba(60, 60, 67, 0.14);
+        --select-bg: rgba(255, 255, 255, 0.9);
+        --select-border: rgba(60, 60, 67, 0.16);
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23636366' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --focus-ring: rgba(10, 132, 255, 0.22);
+        --switch-off: rgba(120, 120, 128, 0.26);
+        --pill-off-bg: rgba(120, 120, 128, 0.14);
+        --preview-ring: rgba(60, 60, 67, 0.16);
+        --preview-shadow: 0 2px 6px rgba(16, 24, 40, 0.1);
+        --preview-shadow-hover: 0 6px 14px rgba(16, 24, 40, 0.16);
+      }
+
+      body {
+        background: var(--page-bg);
+      }
+
+      body::before {
+        background: var(--page-mesh);
+      }
+
+      .card {
+        background: var(--card-bg);
+        box-shadow: var(--card-shadow);
+      }
+
+      .row + .row {
+        border-top-color: var(--divider);
+      }
+
+      .btn {
+        background: var(--btn-bg);
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--btn-hover);
+      }
+
+      select {
+        background-color: var(--select-bg);
+        border-color: var(--select-border);
+        background-image: var(--select-arrow);
+      }
+
+      select:focus-visible {
+        box-shadow: 0 0 0 3px var(--focus-ring);
+      }
+
+      .switch {
+        background: var(--switch-off);
+      }
+
+      .pill.off {
+        background: var(--pill-off-bg);
+      }
+
+      html[data-theme='dark'] {
+        color-scheme: dark;
+        --text: #f2f2f7;
+        --secondary: #a6a6ae;
+        --tertiary: #7c7c84;
+        --accent: #0a84ff;
+        --page-bg: #14161b;
+        --page-mesh:
+          radial-gradient(46% 42% at 14% 8%, rgba(46, 104, 255, 0.24) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(140, 92, 255, 0.2) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 90, 160, 0.12) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(30, 190, 150, 0.14) 0%, transparent 70%),
+          linear-gradient(180deg, #171a21 0%, #101217 100%);
+        --card-bg: rgba(38, 38, 45, 0.72);
+        --card-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.3);
+        --divider: rgba(255, 255, 255, 0.08);
+        --btn-bg: rgba(255, 255, 255, 0.09);
+        --btn-hover: rgba(255, 255, 255, 0.15);
+        --select-bg: rgba(255, 255, 255, 0.08);
+        --select-border: rgba(255, 255, 255, 0.14);
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a6a6ae' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --focus-ring: rgba(10, 132, 255, 0.35);
+        --switch-off: rgba(255, 255, 255, 0.22);
+        --pill-off-bg: rgba(255, 255, 255, 0.12);
+        --preview-ring: rgba(255, 255, 255, 0.14);
+        --preview-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        --preview-shadow-hover: 0 6px 14px rgba(0, 0, 0, 0.5);
+      }
+
+      html[data-theme='midnight'] {
+        color-scheme: dark;
+        --text: #eef1ff;
+        --secondary: #9aa6c4;
+        --tertiary: #7480a0;
+        --accent: #7aa2ff;
+        --page-bg: #0b1020;
+        --page-mesh:
+          radial-gradient(46% 42% at 14% 8%, rgba(64, 110, 255, 0.3) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(120, 80, 255, 0.24) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(0, 180, 220, 0.14) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(80, 60, 200, 0.2) 0%, transparent 70%),
+          linear-gradient(180deg, #0f1528 0%, #080c18 100%);
+        --card-bg: rgba(22, 29, 46, 0.74);
+        --card-shadow:
+          inset 0 0 0 1px rgba(140, 165, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+        --divider: rgba(140, 165, 255, 0.1);
+        --btn-bg: rgba(140, 165, 255, 0.1);
+        --btn-hover: rgba(140, 165, 255, 0.18);
+        --select-bg: rgba(140, 165, 255, 0.08);
+        --select-border: rgba(140, 165, 255, 0.16);
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa6c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --focus-ring: rgba(122, 162, 255, 0.32);
+        --switch-off: rgba(140, 165, 255, 0.25);
+        --pill-off-bg: rgba(140, 165, 255, 0.14);
+        --preview-ring: rgba(140, 165, 255, 0.2);
+        --preview-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        --preview-shadow-hover: 0 6px 14px rgba(0, 0, 0, 0.5);
+      }
+
+      html[data-theme='sand'] {
+        --text: #2b2118;
+        --secondary: #7a6a58;
+        --tertiary: #a39582;
+        --accent: #c2703d;
+        --page-bg: #f5eee3;
+        --page-mesh:
+          radial-gradient(46% 42% at 14% 8%, rgba(255, 190, 120, 0.36) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(240, 160, 120, 0.26) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 210, 150, 0.28) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(200, 220, 180, 0.3) 0%, transparent 70%),
+          linear-gradient(180deg, #faf5ee 0%, #f1e8db 100%);
+        --card-bg: rgba(255, 252, 247, 0.76);
+        --card-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(90, 60, 30, 0.05),
+          0 10px 30px rgba(90, 60, 30, 0.08);
+        --divider: rgba(120, 90, 50, 0.12);
+        --btn-bg: rgba(120, 90, 50, 0.09);
+        --btn-hover: rgba(120, 90, 50, 0.16);
+        --select-bg: rgba(255, 253, 249, 0.9);
+        --select-border: rgba(120, 90, 50, 0.2);
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a6a58' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --focus-ring: rgba(194, 112, 61, 0.25);
+        --switch-off: rgba(120, 90, 50, 0.24);
+        --pill-off-bg: rgba(120, 90, 50, 0.12);
+        --preview-ring: rgba(120, 90, 50, 0.2);
+        --preview-shadow: 0 2px 6px rgba(90, 60, 30, 0.1);
+        --preview-shadow-hover: 0 6px 14px rgba(90, 60, 30, 0.18);
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        filter: brightness(0.94);
+        background: var(--accent);
+      }
+
+      /* Theme picker */
+      .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        padding: 2px 0 16px;
+      }
+
+      @media (max-width: 560px) {
+        .theme-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .theme-option {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .theme-option:focus-visible {
+        outline: none;
+      }
+
+      .theme-preview {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 76px;
+        border-radius: 11px;
+        overflow: hidden;
+        box-shadow:
+          0 0 0 1px var(--preview-ring),
+          var(--preview-shadow);
+        transition:
+          box-shadow 0.16s ease,
+          transform 0.16s ease;
+      }
+
+      .theme-option:hover .theme-preview {
+        transform: translateY(-2px);
+        box-shadow:
+          0 0 0 1px var(--preview-ring),
+          var(--preview-shadow-hover);
+      }
+
+      .theme-option:focus-visible .theme-preview,
+      .theme-option.is-selected .theme-preview {
+        box-shadow:
+          0 0 0 2px var(--accent),
+          var(--preview-shadow-hover);
+      }
+
+      .theme-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--secondary);
+        transition: color 0.15s ease;
+      }
+
+      .theme-option.is-selected .theme-name {
+        color: var(--text);
+      }
+
+      .tp-chrome {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        height: 32px;
+        padding: 5px 7px 6px;
+        border-bottom: 1px solid transparent;
+      }
+
+      .tp-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 8px;
+      }
+
+      .tp-dots {
+        display: inline-flex;
+        gap: 2px;
+        flex: none;
+      }
+
+      .tp-dots i {
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+      }
+
+      .tp-dots i:nth-child(1) {
+        background: #ff5f57;
+      }
+
+      .tp-dots i:nth-child(2) {
+        background: #febc2e;
+      }
+
+      .tp-dots i:nth-child(3) {
+        background: #28c840;
+      }
+
+      .tp-tab {
+        display: block;
+        width: 36%;
+        height: 8px;
+        border-radius: 3px 3px 0 0;
+      }
+
+      .tp-omni {
+        display: block;
+        height: 8px;
+        margin: 0 1px;
+        border-radius: 4px;
+      }
+
+      .tp-page {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .tp-tile {
+        display: block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4.5px;
+      }
+
+      .tp-light .tp-chrome {
+        background: linear-gradient(180deg, #f7f8fa, #eef0f4);
+        border-bottom-color: rgba(60, 60, 67, 0.12);
+      }
+      .tp-light .tp-tab {
+        background: #ffffff;
+        box-shadow: 0 0 0 0.5px rgba(60, 60, 67, 0.14);
+      }
+      .tp-light .tp-omni {
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.1);
+      }
+      .tp-light .tp-page {
+        background: linear-gradient(160deg, #eef3fb, #e7ecf5);
+      }
+      .tp-light .tp-tile {
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+      }
+
+      .tp-dark .tp-chrome {
+        background: linear-gradient(180deg, #2b2b30, #232328);
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+      }
+      .tp-dark .tp-tab {
+        background: #3a3a40;
+        box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+      }
+      .tp-dark .tp-omni {
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+      .tp-dark .tp-page {
+        background: linear-gradient(160deg, #181a20, #101217);
+      }
+      .tp-dark .tp-tile {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .tp-midnight .tp-chrome {
+        background: linear-gradient(180deg, #1b2233, #141a28);
+        border-bottom-color: rgba(140, 165, 255, 0.13);
+      }
+      .tp-midnight .tp-tab {
+        background: #2a3552;
+        box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+      }
+      .tp-midnight .tp-omni {
+        background: rgba(140, 165, 255, 0.12);
+        box-shadow: inset 0 0 0 1px rgba(140, 165, 255, 0.14);
+      }
+      .tp-midnight .tp-page {
+        background: linear-gradient(160deg, #101731, #080c18);
+      }
+      .tp-midnight .tp-tile {
+        background: rgba(140, 165, 255, 0.22);
+      }
+
+      .tp-sand .tp-chrome {
+        background: linear-gradient(180deg, #faf5ee, #f3ebdf);
+        border-bottom-color: rgba(120, 90, 50, 0.15);
+      }
+      .tp-sand .tp-tab {
+        background: #fffdf9;
+        box-shadow: 0 0 0 0.5px rgba(120, 90, 50, 0.16);
+      }
+      .tp-sand .tp-omni {
+        background: rgba(255, 253, 249, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(120, 90, 50, 0.14);
+      }
+      .tp-sand .tp-page {
+        background: linear-gradient(160deg, #f8f1e6, #f0e6d8);
+      }
+      .tp-sand .tp-tile {
+        background: rgba(255, 252, 247, 0.95);
+        box-shadow: 0 1px 2px rgba(90, 60, 30, 0.1);
+      }
+
+      .tp-auto .tp-chrome {
+        background: linear-gradient(100deg, #f7f8fa 0 50%, #2b2b30 50% 100%);
+        border-bottom-color: rgba(120, 120, 128, 0.28);
+      }
+      .tp-auto .tp-tab {
+        background: linear-gradient(100deg, #ffffff 0 50%, #3a3a40 50% 100%);
+      }
+      .tp-auto .tp-omni {
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0.92) 0 50%, rgba(255, 255, 255, 0.12) 50% 100%);
+        box-shadow: inset 0 0 0 1px rgba(120, 120, 128, 0.25);
+      }
+      .tp-auto .tp-page {
+        background: linear-gradient(100deg, #e9eef6 0 50%, #14161b 50% 100%);
+      }
+      .tp-auto .tp-tile {
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0.95) 0 50%, rgba(255, 255, 255, 0.16) 50% 100%);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 1.9 13 3.7v4c0 3-2 5.3-5 6.4-3-1.1-5-3.4-5-6.4v-4L8 1.9z" />
+            <path d="M5.9 8.1 7.3 9.5l2.9-3" />
+          </svg>
+        </div>
+        <div>
+          <h1>Settings</h1>
+          <div class="subtitle">Privacy, search and browser details</div>
+        </div>
+      </header>
+
+      <div class="section-title">Appearance</div>
+      <section class="card">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Theme</div>
+            <div class="row-sub">Colors for the browser frame, the Start page and this page. Auto follows Windows.</div>
+          </div>
+        </div>
+        <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Theme"></div>
+      </section>
+
+      <div class="section-title">Privacy</div>
+      <section class="card">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Protection</div>
+            <div class="row-sub" id="protection-status">Loading…</div>
+          </div>
+          <div class="row-control">
+            <button id="protection-switch" class="switch" type="button" role="switch" aria-checked="true" aria-label="Protection">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Filter lists</div>
+            <div class="row-sub">uBlock Origin filters &amp; privacy, EasyList, EasyPrivacy, EasyList Cookie, Peter Lowe's list. Updated weekly automatically.</div>
+          </div>
+          <div class="row-control">
+            <button id="refresh-btn" class="btn" type="button">Refresh now</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Block third-party cookies</div>
+            <div class="row-sub">Cookies are not sent on requests to other sites.</div>
+          </div>
+          <div class="row-control"><span class="pill">Always on</span></div>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Disable WebRTC IP exposure</div>
+            <div class="row-sub">Pages cannot discover local network addresses through WebRTC.</div>
+          </div>
+          <div class="row-control"><span class="pill">Always on</span></div>
+        </div>
+      </section>
+
+      <div class="section-title">Search</div>
+      <section class="card">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Search engine</div>
+            <div class="row-sub">Used when you type a search in the address bar.</div>
+          </div>
+          <div class="row-control">
+            <select id="search-engine" aria-label="Search engine"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">!Bangs</div>
+            <div class="row-sub">Type a bang like <strong>!w cats</strong>, <strong>!gh electron</strong> or <strong>!yt lofi</strong> in the address bar to search a specific site directly.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-title">Startup</div>
+      <section class="card">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Reopen tabs on startup</div>
+            <div class="row-sub">Restore the tabs you had open last time Traffic was running. Private tabs are never restored.</div>
+          </div>
+          <div class="row-control">
+            <button id="restore-switch" class="switch" type="button" role="switch" aria-checked="true" aria-label="Reopen tabs on startup">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-title">Tabs</div>
+      <section class="card">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Put inactive tabs to sleep</div>
+            <div class="row-sub">Free memory by unloading tabs that have been in the background for 30 minutes. They keep their place and reload when you click them. You can also sleep tabs manually from the tab right-click menu.</div>
+          </div>
+          <div class="row-control">
+            <button id="hibernate-switch" class="switch" type="button" role="switch" aria-checked="true" aria-label="Put inactive tabs to sleep">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-title">About</div>
+      <section class="card">
+        <dl class="about-grid">
+          <dt>Traffic</dt>
+          <dd id="version">—</dd>
+          <dt>Chromium</dt>
+          <dd id="chrome-version">—</dd>
+          <dt>Electron</dt>
+          <dd id="electron-version">—</dd>
+        </dl>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Profile folder</div>
+            <div class="row-sub path" id="user-data">—</div>
+          </div>
+          <div class="row-control">
+            <button id="open-folder" class="btn" type="button">Open folder</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const api = window.trafficInternal
+      const protectionSwitch = document.getElementById('protection-switch')
+      const protectionStatus = document.getElementById('protection-status')
+      const refreshBtn = document.getElementById('refresh-btn')
+      const restoreSwitch = document.getElementById('restore-switch')
+      const hibernateSwitch = document.getElementById('hibernate-switch')
+      const searchSelect = document.getElementById('search-engine')
+      const themeGrid = document.getElementById('theme-grid')
+      const toastEl = document.getElementById('toast')
+      let data = null
+      let toastTimer = null
+
+      const THEMES = [
+        { id: 'light', name: 'Light' },
+        { id: 'dark', name: 'Dark' },
+        { id: 'midnight', name: 'Midnight' },
+        { id: 'sand', name: 'Sand' },
+        { id: 'system', name: 'Auto' }
+      ]
+
+      function resolveTheme(setting) {
+        if (setting === 'system') {
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        return ['dark', 'midnight', 'sand'].includes(setting) ? setting : 'light'
+      }
+
+      function applyTheme(setting) {
+        document.documentElement.dataset.theme = resolveTheme(setting)
+      }
+
+      function buildThemeOptions() {
+        for (const theme of THEMES) {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'theme-option'
+          button.dataset.themeId = theme.id
+          button.setAttribute('role', 'radio')
+          button.setAttribute('aria-checked', 'false')
+          button.setAttribute('aria-label', theme.name + ' theme')
+
+          const preview = document.createElement('span')
+          preview.className = 'theme-preview tp-' + (theme.id === 'system' ? 'auto' : theme.id)
+          preview.setAttribute('aria-hidden', 'true')
+          preview.innerHTML =
+            '<span class="tp-chrome"><span class="tp-row"><span class="tp-dots"><i></i><i></i><i></i></span>' +
+            '<span class="tp-tab"></span></span><span class="tp-omni"></span></span>' +
+            '<span class="tp-page"><span class="tp-tile"></span><span class="tp-tile"></span><span class="tp-tile"></span></span>'
+
+          const name = document.createElement('span')
+          name.className = 'theme-name'
+          name.textContent = theme.name
+
+          button.appendChild(preview)
+          button.appendChild(name)
+          button.addEventListener('click', async () => {
+            if (!data || data.settings.theme === theme.id) return
+            data = await api.updateSettings({ theme: theme.id })
+            render()
+            toast(theme.id === 'system' ? 'Theme set to Auto (follows Windows)' : 'Theme set to ' + theme.name)
+          })
+          themeGrid.appendChild(button)
+        }
+      }
+
+      buildThemeOptions()
+      if (typeof api.onThemeChange === 'function') {
+        api.onThemeChange((theme) => {
+          document.documentElement.dataset.theme = ['dark', 'midnight', 'sand'].includes(theme) ? theme : 'light'
+        })
+      }
+
+      function toast(message) {
+        toastEl.textContent = message
+        toastEl.classList.add('show')
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800)
+      }
+
+      function render() {
+        if (!data) return
+        const { settings, privacy, searchEngines, version, versions, userData } = data
+        applyTheme(settings.theme || 'light')
+        for (const button of themeGrid.querySelectorAll('.theme-option')) {
+          const selected = button.dataset.themeId === (settings.theme || 'light')
+          button.classList.toggle('is-selected', selected)
+          button.setAttribute('aria-checked', String(selected))
+          button.tabIndex = selected ? 0 : -1
+        }
+        protectionSwitch.classList.toggle('is-on', !!settings.protectionEnabled)
+        protectionSwitch.setAttribute('aria-checked', String(!!settings.protectionEnabled))
+        if (!privacy.ready) {
+          protectionStatus.textContent = 'Preparing filter lists…'
+        } else if (settings.protectionEnabled) {
+          protectionStatus.textContent =
+            'On — ads, trackers and cookie banners are blocked. ' +
+            privacy.totalBlocked.toLocaleString() +
+            ' requests blocked since launch.'
+        } else {
+          protectionStatus.textContent = 'Paused — ads, trackers and cookie banners can load.'
+        }
+
+        restoreSwitch.classList.toggle('is-on', settings.restoreSession !== false)
+        restoreSwitch.setAttribute('aria-checked', String(settings.restoreSession !== false))
+
+        hibernateSwitch.classList.toggle('is-on', settings.autoHibernate !== false)
+        hibernateSwitch.setAttribute('aria-checked', String(settings.autoHibernate !== false))
+
+        if (searchSelect.options.length === 0) {
+          for (const engine of searchEngines) {
+            const option = document.createElement('option')
+            option.value = engine.id
+            option.textContent = engine.name
+            searchSelect.appendChild(option)
+          }
+        }
+        searchSelect.value = settings.searchEngine
+
+        document.getElementById('version').textContent = 'v' + version
+        document.getElementById('chrome-version').textContent = versions.chrome || '—'
+        document.getElementById('electron-version').textContent = versions.electron || '—'
+        document.getElementById('user-data').textContent = userData
+      }
+
+      protectionSwitch.addEventListener('click', async () => {
+        if (!data) return
+        const next = !data.settings.protectionEnabled
+        data = await api.updateSettings({ protectionEnabled: next })
+        render()
+        toast(next ? 'Protection turned on' : 'Protection paused')
+      })
+
+      restoreSwitch.addEventListener('click', async () => {
+        if (!data) return
+        const next = data.settings.restoreSession === false
+        data = await api.updateSettings({ restoreSession: next })
+        render()
+        toast(next ? 'Tabs will reopen on startup' : 'Tabs will not reopen on startup')
+      })
+
+      hibernateSwitch.addEventListener('click', async () => {
+        if (!data) return
+        const next = data.settings.autoHibernate === false
+        data = await api.updateSettings({ autoHibernate: next })
+        render()
+        toast(next ? 'Background tabs will sleep after 30 minutes' : 'Automatic tab sleeping turned off')
+      })
+
+      searchSelect.addEventListener('change', async () => {
+        if (!data) return
+        data = await api.updateSettings({ searchEngine: searchSelect.value })
+        render()
+        toast('Search engine updated')
+      })
+
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.disabled = true
+        refreshBtn.textContent = 'Refreshing…'
+        try {
+          data = await api.refreshFilters()
+          render()
+          toast('Filter lists refreshed')
+        } catch (error) {
+          toast('Could not refresh filter lists')
+        } finally {
+          refreshBtn.disabled = false
+          refreshBtn.textContent = 'Refresh now'
+        }
+      })
+
+      document.getElementById('open-folder').addEventListener('click', () => api.openFolder('userData'))
+
+      api.getData().then((next) => {
+        data = next
+        render()
+      })
+    </script>
+  </body>
+</html>

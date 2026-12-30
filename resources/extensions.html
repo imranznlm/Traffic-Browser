@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Extensions</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --red: #d9362b;
+        --green: #248a3d;
+        --font:
+          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: #eef1f6;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(780px, calc(100% - 56px));
+        padding: 52px 0 72px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .page-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
+        box-shadow:
+          0 6px 16px rgba(10, 124, 255, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .page-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--secondary);
+      }
+
+      .badge {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.1);
+        color: var(--secondary);
+        font-size: 11.5px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .card {
+        border-radius: 20px;
+        padding: 22px 24px;
+        background: rgba(255, 255, 255, 0.82);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.07);
+      }
+
+      .card + .card {
+        margin-top: 16px;
+      }
+
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 680;
+        letter-spacing: -0.01em;
+      }
+
+      .card .hint {
+        margin: 0 0 14px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--secondary);
+      }
+
+      .store-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .store-row input {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.16);
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+      }
+
+      .store-row input:focus {
+        box-shadow: inset 0 0 0 2px rgba(10, 132, 255, 0.55);
+        background: #fff;
+      }
+
+      .store-row input::placeholder {
+        color: var(--tertiary);
+      }
+
+      .btn {
+        flex: none;
+        height: 36px;
+        padding: 0 15px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.12),
+          0 1px 2px rgba(16, 24, 40, 0.05);
+        transition:
+          background 0.12s ease,
+          opacity 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        background: #fff;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+
+      .btn.primary {
+        color: #fff;
+        background: linear-gradient(180deg, #2f9bff 0%, #0a7cff 100%);
+        box-shadow:
+          inset 0 0 0 1px rgba(0, 80, 190, 0.25),
+          0 1px 2px rgba(10, 124, 255, 0.3);
+      }
+
+      .btn.primary:hover {
+        background: linear-gradient(180deg, #3aa2ff 0%, #0a84ff 100%);
+      }
+
+      .btn.danger {
+        color: var(--red);
+      }
+
+      .local-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .msg {
+        display: none;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        background: rgba(255, 59, 48, 0.11);
+        color: #a4261d;
+        box-shadow: inset 0 0 0 1px rgba(255, 59, 48, 0.18);
+      }
+
+      .msg.ok {
+        background: rgba(52, 199, 89, 0.12);
+        color: #1d6f33;
+        box-shadow: inset 0 0 0 1px rgba(52, 199, 89, 0.2);
+      }
+
+      .msg.show {
+        display: block;
+      }
+
+      .empty {
+        padding: 28px 12px;
+        text-align: center;
+        color: var(--secondary);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .ext {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 15px 0;
+      }
+
+      .ext + .ext {
+        border-top: 1px solid rgba(60, 60, 67, 0.1);
+      }
+
+      .ext.is-disabled {
+        opacity: 0.6;
+      }
+
+      .ext-icon {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(60, 60, 67, 0.07);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--tertiary);
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .ext-icon img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+      }
+
+      .ext-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .ext-title {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .ext-version {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--tertiary);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        height: 19px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: rgba(60, 60, 67, 0.08);
+        color: var(--secondary);
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .pill.store {
+        background: rgba(10, 132, 255, 0.11);
+        color: #0a6cd4;
+      }
+
+      .ext-desc {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--secondary);
+        overflow-wrap: anywhere;
+      }
+
+      .ext-error {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--red);
+        overflow-wrap: anywhere;
+      }
+
+      .ext-actions {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 3px;
+      }
+
+      .btn.small {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12px;
+        border-radius: 9px;
+      }
+
+      .switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        flex: none;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+
+      .slider {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: rgba(120, 120, 128, 0.26);
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .slider::before {
+        content: '';
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 2px;
+        top: 2px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        transition: transform 0.15s ease;
+      }
+
+      .switch input:checked + .slider {
+        background: #34c759;
+      }
+
+      .switch input:checked + .slider::before {
+        transform: translateX(16px);
+      }
+
+      .switch input:disabled + .slider {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .note {
+        margin-top: 18px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--secondary);
+      }
+
+      .note strong {
+        color: var(--text);
+        font-weight: 620;
+      }
+
+      @media (max-width: 560px) {
+        .store-row {
+          flex-direction: column;
+        }
+        .ext {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.2 2.5a1.3 1.3 0 0 1 2.6 0v.9h2.1c.5 0 .9.4.9.9v2.1h.9a1.3 1.3 0 0 1 0 2.6h-.9v2.1c0 .5-.4.9-.9.9H8.8v.9a1.3 1.3 0 0 1-2.6 0v-.9H4.1c-.5 0-.9-.4-.9-.9V8.9h-.9a1.3 1.3 0 0 1 0-2.6h.9V4.3c0-.5.4-.9.9-.9h2.1v-.9z" />
+          </svg>
+        </div>
+        <div>
+          <h1>Extensions</h1>
+          <div class="subtitle">Chrome extensions and local add-ons for Traffic</div>
+        </div>
+        <span class="badge" id="count">0 installed</span>
+      </header>
+
+      <div class="msg" id="msg" role="status"></div>
+
+      <section class="card">
+        <h2>Install from the Chrome Web Store</h2>
+        <p class="hint">Paste a Chrome Web Store link or the extension's 32-character ID. Traffic fetches the package directly from Google and runs it locally.</p>
+        <div class="store-row">
+          <input id="storeInput" type="text" spellcheck="false" autocomplete="off" placeholder="https://chromewebstore.google.com/detail/…/&lt;id&gt; or extension ID" />
+          <button class="btn primary" id="storeBtn">Install</button>
+        </div>
+        <div class="local-row">
+          <button class="btn" id="unpackedBtn">Load unpacked…</button>
+          <button class="btn" id="crxBtn">Install .crx file…</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Installed extensions</h2>
+        <div id="list"></div>
+      </section>
+
+      <p class="note">
+        <strong>Compatibility:</strong> Traffic runs Chrome extensions through Chromium's built-in extension engine, which supports the
+        most common content blockers, themes, password managers and page tweakers. Extensions that rely on native messaging, Google
+        account sign-in or Chrome-only services may not work. <strong>Firefox add-ons (.xpi) are not supported.</strong>
+        Extensions also do not run in Private tabs.
+      </p>
+    </main>
+
+    <script>
+      const bridge = window.trafficInternal
+      const listEl = document.getElementById('list')
+      const countEl = document.getElementById('count')
+      const msgEl = document.getElementById('msg')
+      const storeInput = document.getElementById('storeInput')
+      const storeBtn = document.getElementById('storeBtn')
+      const unpackedBtn = document.getElementById('unpackedBtn')
+      const crxBtn = document.getElementById('crxBtn')
+
+      let busy = false
+
+      function showMessage(text, ok) {
+        msgEl.textContent = text
+        msgEl.className = 'msg show' + (ok ? ' ok' : '')
+      }
+
+      function clearMessage() {
+        msgEl.className = 'msg'
+        msgEl.textContent = ''
+      }
+
+      function sourceLabel(ext) {
+        if (ext.source === 'store') return 'Chrome Web Store'
+        if (ext.source === 'crx') return 'CRX file'
+        return 'Unpacked'
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag)
+        if (className) node.className = className
+        if (text !== undefined) node.textContent = text
+        return node
+      }
+
+      function render(extensions) {
+        listEl.textContent = ''
+        countEl.textContent = extensions.length + (extensions.length === 1 ? ' installed' : ' installed')
+        if (!extensions.length) {
+          const empty = el('div', 'empty')
+          empty.appendChild(el('div', '', 'No extensions installed yet.'))
+          const hint = el('div', '', 'Install one from the Chrome Web Store above, or load an unpacked folder containing a manifest.json.')
+          hint.style.marginTop = '6px'
+          empty.appendChild(hint)
+          listEl.appendChild(empty)
+          return
+        }
+        for (const ext of extensions) {
+          const row = el('div', 'ext' + (ext.enabled ? '' : ' is-disabled'))
+          const icon = el('div', 'ext-icon')
+          if (ext.icon) {
+            const img = document.createElement('img')
+            img.src = ext.icon
+            img.alt = ''
+            icon.appendChild(img)
+          } else {
+            icon.textContent = (ext.name || '?').trim().charAt(0).toUpperCase()
+          }
+          row.appendChild(icon)
+
+          const body = el('div', 'ext-body')
+          const title = el('div', 'ext-title')
+          title.appendChild(el('span', '', ext.name || 'Unnamed extension'))
+          if (ext.version) title.appendChild(el('span', 'ext-version', 'v' + ext.version))
+          title.appendChild(el('span', 'pill' + (ext.source === 'store' ? ' store' : ''), sourceLabel(ext)))
+          if (ext.manifestVersion) title.appendChild(el('span', 'pill', 'Manifest v' + ext.manifestVersion))
+          body.appendChild(title)
+          if (ext.description) body.appendChild(el('div', 'ext-desc', ext.description))
+          if (ext.error) body.appendChild(el('div', 'ext-error', 'Could not load: ' + ext.error))
+          row.appendChild(body)
+
+          const actions = el('div', 'ext-actions')
+          const label = document.createElement('label')
+          label.className = 'switch'
+          label.title = ext.enabled ? 'Disable extension' : 'Enable extension'
+          const checkbox = document.createElement('input')
+          checkbox.type = 'checkbox'
+          checkbox.checked = !!ext.enabled
+          checkbox.disabled = busy
+          checkbox.addEventListener('change', () => toggle(ext.id, checkbox.checked))
+          label.appendChild(checkbox)
+          label.appendChild(el('span', 'slider'))
+          actions.appendChild(label)
+
+          const removeBtn = el('button', 'btn small danger', 'Remove')
+          removeBtn.disabled = busy
+          removeBtn.addEventListener('click', () => remove(ext.id))
+          actions.appendChild(removeBtn)
+          row.appendChild(actions)
+          listEl.appendChild(row)
+        }
+      }
+
+      async function refresh() {
+        const extensions = await bridge.getExtensions()
+        render(extensions)
+        return extensions
+      }
+
+      function setBusy(next) {
+        busy = next
+        storeBtn.disabled = next
+        unpackedBtn.disabled = next
+        crxBtn.disabled = next
+        for (const input of listEl.querySelectorAll('input, button')) input.disabled = next
+      }
+
+      async function toggle(id, enabled) {
+        setBusy(true)
+        try {
+          const extensions = await bridge.setExtensionEnabled(id, enabled)
+          render(extensions)
+          const ext = extensions.find((e) => e.id === id)
+          if (ext && ext.error) showMessage(ext.name + ': ' + ext.error, false)
+          else clearMessage()
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      async function remove(id) {
+        setBusy(true)
+        try {
+          const extensions = await bridge.removeExtension(id)
+          render(extensions)
+          showMessage('Extension removed.', true)
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      async function installFromStore() {
+        const input = storeInput.value.trim()
+        if (!input) {
+          showMessage('Paste a Chrome Web Store link or extension ID first.', false)
+          return
+        }
+        setBusy(true)
+        showMessage('Downloading from the Chrome Web Store…', true)
+        try {
+          const result = await bridge.installExtensionFromStore(input)
+          if (result && result.ok) {
+            storeInput.value = ''
+            await refresh()
+            showMessage('Installed ' + result.info.name + '. Some extensions need a page reload to start working.', true)
+          } else {
+            await refresh()
+            showMessage((result && result.error) || 'Could not install that extension.', false)
+          }
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      async function installDialog(kind) {
+        setBusy(true)
+        clearMessage()
+        try {
+          const result = await bridge.installExtensionDialog(kind)
+          await refresh()
+          if (result && result.ok) {
+            showMessage('Installed ' + result.info.name + '.', true)
+          } else if (result && !result.canceled) {
+            showMessage(result.error || 'Could not install that extension.', false)
+          }
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      storeBtn.addEventListener('click', installFromStore)
+      storeInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') installFromStore()
+      })
+      unpackedBtn.addEventListener('click', () => installDialog('unpacked'))
+      crxBtn.addEventListener('click', () => installDialog('crx'))
+
+      refresh().catch((error) => showMessage(String(error), false))
+      setInterval(() => {
+        if (!busy) refresh().catch(() => {})
+      }, 3000)
+    </script>
+  </body>
+</html>

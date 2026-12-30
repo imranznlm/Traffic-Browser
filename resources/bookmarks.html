@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bookmarks</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --red: #d9362b;
+        --font:
+          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: #eef1f6;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(760px, calc(100% - 56px));
+        padding: 52px 0 72px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .page-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(160deg, #ffc44d 0%, #f5a020 55%, #e08a0c 100%);
+        box-shadow:
+          0 6px 16px rgba(224, 138, 12, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      }
+
+      .page-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .head-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--secondary);
+      }
+
+      .search-row {
+        margin-bottom: 18px;
+      }
+
+      .search-wrap {
+        position: relative;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-50%);
+        color: var(--tertiary);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 14px 0 36px;
+        border: none;
+        border-radius: 11px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.09),
+          0 1px 2px rgba(16, 24, 40, 0.04);
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
+
+      .search-input:focus {
+        background: #fff;
+        box-shadow:
+          0 0 0 3px rgba(10, 132, 255, 0.2),
+          0 0 0 1px rgba(10, 132, 255, 0.6);
+      }
+
+      .search-input::placeholder {
+        color: var(--tertiary);
+      }
+
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 11px 12px 11px 14px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.8);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 8px 24px rgba(16, 24, 40, 0.06);
+        cursor: pointer;
+        transition:
+          background 0.12s ease,
+          transform 0.12s ease;
+      }
+
+      .item:hover {
+        background: rgba(255, 255, 255, 0.97);
+      }
+
+      .mono {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      .item-body {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .item-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-url {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-remove {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--tertiary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          background 0.12s ease,
+          color 0.12s ease;
+      }
+
+      .item-remove:hover {
+        background: rgba(217, 54, 43, 0.1);
+        color: var(--red);
+      }
+
+      .item-remove svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .empty {
+        padding: 54px 24px 58px;
+        text-align: center;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.06);
+      }
+
+      .empty-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e0961a;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+          0 8px 20px rgba(16, 24, 40, 0.08);
+      }
+
+      .empty-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .empty-title {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .empty-text {
+        margin: 6px auto 0;
+        max-width: 400px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--secondary);
+      }
+
+      kbd {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: rgba(60, 60, 67, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.1);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2.2l1.8 3.65 4.03.59-2.92 2.84.69 4.02L8 11.4l-3.6 1.9.69-4.02L2.17 6.44l4.03-.59L8 2.2z" />
+          </svg>
+        </div>
+        <div class="head-text">
+          <h1>Bookmarks</h1>
+          <div class="subtitle" id="subtitle">Sites you saved with the star in the address bar</div>
+        </div>
+      </header>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="7" cy="7" r="4.3" />
+            <path d="M10.4 10.4 13.6 13.6" />
+          </svg>
+          <input id="search" class="search-input" type="text" placeholder="Search bookmarks" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="content"></div>
+    </main>
+
+    <script>
+      const api = window.trafficInternal
+      const content = document.getElementById('content')
+      const searchInput = document.getElementById('search')
+      const subtitle = document.getElementById('subtitle')
+      const COLORS = ['#4f8ef7', '#7a6ff0', '#00a6a6', '#e07a3f', '#d6538a', '#3d9b63', '#c9a227', '#5c7cfa']
+
+      let all = []
+      let lastJson = ''
+
+      function colorFor(text) {
+        let hash = 0
+        for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+        return COLORS[hash % COLORS.length]
+      }
+
+      function hostOf(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '')
+        } catch {
+          return ''
+        }
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag)
+        if (className) node.className = className
+        if (text !== undefined) node.textContent = text
+        return node
+      }
+
+      const STAR_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 3.2l2.7 5.5 6.05.88-4.38 4.26 1.04 6.03L12 17l-5.41 2.87 1.04-6.03L3.25 9.58l6.05-.88L12 3.2z"/></svg>'
+
+      function emptyState(title, text, icon) {
+        const empty = el('div', 'empty')
+        const box = el('div', 'empty-icon')
+        box.innerHTML = icon
+        empty.appendChild(box)
+        empty.appendChild(el('div', 'empty-title', title))
+        const textNode = el('div', 'empty-text')
+        textNode.innerHTML = text
+        empty.appendChild(textNode)
+        return empty
+      }
+
+      function savedLabel(ts) {
+        try {
+          return 'Saved ' + new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+        } catch {
+          return ''
+        }
+      }
+
+      function renderList() {
+        const query = searchInput.value.trim().toLowerCase()
+        const filtered = query
+          ? all.filter((b) => b.title.toLowerCase().includes(query) || b.url.toLowerCase().includes(query))
+          : all
+
+        content.textContent = ''
+
+        if (all.length === 0) {
+          content.appendChild(
+            emptyState(
+              'No bookmarks yet',
+              'Open any page and press <kbd>Ctrl</kbd> + <kbd>D</kbd> or click the star in the address bar to save it here.',
+              STAR_ICON
+            )
+          )
+          return
+        }
+
+        if (filtered.length === 0) {
+          content.appendChild(
+            emptyState('No matches', 'No bookmarks match “' + searchInput.value.trim() + '”.', STAR_ICON)
+          )
+          return
+        }
+
+        const list = el('div', 'list')
+        for (const bookmark of filtered) {
+          const host = hostOf(bookmark.url)
+          const row = el('div', 'item')
+          row.setAttribute('role', 'link')
+          row.tabIndex = 0
+          row.title = bookmark.url
+          const open = () => {
+            location.href = bookmark.url
+          }
+          row.addEventListener('click', open)
+          row.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') open()
+          })
+
+          const mono = el('div', 'mono', (bookmark.title || host || '?').trim().charAt(0) || '?')
+          mono.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+          row.appendChild(mono)
+
+          const body = el('div', 'item-body')
+          body.appendChild(el('div', 'item-title', bookmark.title || host || bookmark.url))
+          body.appendChild(el('div', 'item-url', host + ' · ' + savedLabel(bookmark.addedAt)))
+          row.appendChild(body)
+
+          const remove = el('button', 'item-remove')
+          remove.type = 'button'
+          remove.title = 'Remove bookmark'
+          remove.setAttribute('aria-label', 'Remove bookmark ' + (bookmark.title || bookmark.url))
+          remove.innerHTML =
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+          remove.addEventListener('click', async (event) => {
+            event.stopPropagation()
+            await api.removeBookmark(bookmark.id)
+            await refresh(true)
+          })
+          row.appendChild(remove)
+
+          list.appendChild(row)
+        }
+        content.appendChild(list)
+      }
+
+      function updateSubtitle() {
+        subtitle.textContent =
+          all.length === 0
+            ? 'Sites you saved with the star in the address bar'
+            : all.length.toLocaleString() + (all.length === 1 ? ' bookmark' : ' bookmarks')
+      }
+
+      async function refresh(force) {
+        try {
+          const bookmarks = await api.getBookmarks()
+          const json = JSON.stringify(bookmarks)
+          if (force || json !== lastJson) {
+            lastJson = json
+            all = bookmarks
+            updateSubtitle()
+            renderList()
+          }
+        } catch {
+          // bridge unavailable
+        }
+      }
+
+      searchInput.addEventListener('input', renderList)
+
+      refresh(true)
+      setInterval(() => {
+        if (!document.hidden) refresh(false)
+      }, 1500)
+    </script>
+  </body>
+</html>

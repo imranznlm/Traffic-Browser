@@ -1,0 +1,40 @@
+appId: com.traffic.browser
+productName: Traffic
+copyright: Copyright © 2026 Traffic
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+  - '!**/*.map'
+
+asar: true
+asarUnpack:
+  - node_modules/@ghostery/adblocker-electron/**
+
+# Use the castLabs ECS Electron build that is already installed in node_modules
+# (provides Widevine/VMP support) instead of downloading stock Electron.
+electronVersion: 45.5.0
+electronDist: node_modules/electron/dist
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: Traffic-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Traffic
+  uninstallDisplayName: Traffic
+  deleteAppDataOnUninstall: false

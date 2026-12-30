@@ -1,0 +1,38 @@
+{
+  "name": "traffic-browser",
+  "productName": "Traffic",
+  "version": "0.1.0",
+  "description": "A Safari-inspired, privacy-first browser for Windows",
+  "main": "./out/main/index.js",
+  "author": "Traffic",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "start": "electron-vite preview",
+    "pack": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tldts-experimental": "^7.4.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "https://codeload.github.com/castlabs/electron-releases/tar.gz/refs/tags/v45.5.0+wvcus",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}

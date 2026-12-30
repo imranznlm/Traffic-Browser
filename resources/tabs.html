@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tab Overview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --font:
+          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: #eef1f6;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
+          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
+          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
+          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(920px, calc(100% - 56px));
+        padding: 52px 0 72px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .page-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
+        box-shadow:
+          0 6px 16px rgba(10, 124, 255, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .page-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .head-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--secondary);
+      }
+
+      .btn {
+        height: 32px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--text);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.1),
+          0 1px 2px rgba(16, 24, 40, 0.05);
+        transition: background 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        background: #ffffff;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 1px 3px rgba(10, 132, 255, 0.32);
+      }
+
+      .btn.primary:hover {
+        background: #0077ed;
+      }
+
+      .search-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-50%);
+        color: var(--tertiary);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 14px 0 36px;
+        border: none;
+        border-radius: 11px;
+        outline: none;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow:
+          inset 0 0 0 1px rgba(60, 60, 67, 0.09),
+          0 1px 2px rgba(16, 24, 40, 0.04);
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
+
+      .search-input:focus {
+        background: #fff;
+        box-shadow:
+          0 0 0 3px rgba(10, 132, 255, 0.2),
+          0 0 0 1px rgba(10, 132, 255, 0.6);
+      }
+
+      .search-input::placeholder {
+        color: var(--tertiary);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 14px 12px;
+        border-radius: 16px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.78);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 6px 20px rgba(16, 24, 40, 0.05);
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease,
+          background 0.12s ease;
+      }
+
+      .card:hover,
+      .card:focus-visible {
+        background: rgba(255, 255, 255, 0.97);
+        transform: translateY(-1px);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+          0 2px 4px rgba(16, 24, 40, 0.05),
+          0 10px 26px rgba(16, 24, 40, 0.09);
+        outline: none;
+      }
+
+      .card.is-active {
+        box-shadow:
+          inset 0 0 0 1.5px rgba(10, 132, 255, 0.65),
+          0 8px 24px rgba(10, 132, 255, 0.12);
+      }
+
+      .card.is-private {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 238, 255, 0.86) 100%);
+      }
+
+      .card.is-hibernated {
+        opacity: 0.82;
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .favicon {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        background: linear-gradient(160deg, #8d96a8, #5f697c);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      }
+
+      .favicon img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+
+      .favicon.is-private {
+        background: linear-gradient(160deg, #8b74e8, #5b43c4);
+      }
+
+      .card-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-close {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--tertiary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition:
+          opacity 0.12s ease,
+          background 0.12s ease,
+          color 0.12s ease;
+      }
+
+      .card:hover .card-close,
+      .card-close:focus-visible {
+        opacity: 1;
+      }
+
+      .card-close:hover {
+        background: rgba(217, 54, 43, 0.1);
+        color: #d9362b;
+      }
+
+      .card-close svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .card-url {
+        font-size: 12px;
+        color: var(--secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 20px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 650;
+        background: rgba(60, 60, 67, 0.08);
+        color: var(--secondary);
+      }
+
+      .badge.private {
+        background: rgba(110, 86, 207, 0.14);
+        color: #5b43c4;
+      }
+
+      .badge.active {
+        background: rgba(10, 132, 255, 0.14);
+        color: #0a6fd8;
+      }
+
+      .badge.group {
+        color: #fff;
+      }
+
+      .badge.sleep {
+        background: rgba(120, 120, 128, 0.14);
+        color: #55555a;
+      }
+
+      .group-picker {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding-top: 2px;
+      }
+
+      .group-picker-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--tertiary);
+        margin-right: 2px;
+      }
+
+      .group-dot {
+        width: 15px;
+        height: 15px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+        transition:
+          transform 0.1s ease,
+          box-shadow 0.1s ease;
+      }
+
+      .group-dot:hover {
+        transform: scale(1.18);
+      }
+
+      .group-dot.is-selected {
+        box-shadow:
+          0 0 0 2px #ffffff,
+          0 0 0 3.5px rgba(28, 28, 30, 0.55);
+      }
+
+      .ungroup {
+        margin-left: 4px;
+        padding: 2px 7px;
+        border: none;
+        border-radius: 6px;
+        background: rgba(60, 60, 67, 0.08);
+        color: var(--secondary);
+        font: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .ungroup:hover {
+        background: rgba(60, 60, 67, 0.15);
+        color: var(--text);
+      }
+
+      .empty {
+        padding: 54px 24px 58px;
+        text-align: center;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+          0 1px 2px rgba(16, 24, 40, 0.04),
+          0 10px 30px rgba(16, 24, 40, 0.06);
+      }
+
+      .empty-title {
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .empty-text {
+        margin: 6px auto 0;
+        max-width: 380px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4.5" width="18" height="15" rx="3" />
+            <path d="M3 9h18" />
+            <path d="M8.5 4.5v4.5M15.5 4.5v4.5" />
+          </svg>
+        </div>
+        <div class="head-text">
+          <h1>Tab Overview</h1>
+          <div class="subtitle" id="subtitle">All your open tabs in one place</div>
+        </div>
+        <button id="new-tab" class="btn primary" type="button">New tab</button>
+      </header>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="7" cy="7" r="4.3" />
+            <path d="M10.4 10.4 13.6 13.6" />
+          </svg>
+          <input id="search" class="search-input" type="text" placeholder="Search open tabs" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="content"></div>
+    </main>
+
+    <script>
+      const api = window.trafficInternal
+      const content = document.getElementById('content')
+      const searchInput = document.getElementById('search')
+      const subtitle = document.getElementById('subtitle')
+      const COLORS = ['#4f8ef7', '#7a6ff0', '#00a6a6', '#e07a3f', '#d6538a', '#3d9b63', '#c9a227', '#5c7cfa']
+      const GROUPS = [
+        { key: 'blue', label: 'Blue', hex: '#3f83f8' },
+        { key: 'purple', label: 'Purple', hex: '#8b5cf6' },
+        { key: 'green', label: 'Green', hex: '#2fa96b' },
+        { key: 'orange', label: 'Orange', hex: '#f08c2e' },
+        { key: 'pink', label: 'Pink', hex: '#e0568a' },
+        { key: 'grey', label: 'Grey', hex: '#8e8e93' }
+      ]
+
+      let snapshot = { tabs: [], activeTabId: null, splitTabId: null }
+      let lastJson = ''
+
+      function colorFor(text) {
+        let hash = 0
+        for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+        return COLORS[hash % COLORS.length]
+      }
+
+      function hostOf(url) {
+        try {
+          const parsed = new URL(url)
+          if (parsed.protocol === 'traffic:') return parsed.host
+          return parsed.hostname.replace(/^www\./, '')
+        } catch {
+          return ''
+        }
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag)
+        if (className) node.className = className
+        if (text !== undefined) node.textContent = text
+        return node
+      }
+
+      function tabTitle(tab) {
+        if (tab.title) return tab.title
+        if (tab.url === 'traffic://start/') return 'Start Page'
+        return hostOf(tab.url) || 'New Tab'
+      }
+
+      function render() {
+        const query = searchInput.value.trim().toLowerCase()
+        const visible = snapshot.tabs.filter((tab) => {
+          if (/^traffic:\/\/tabs\/?$/i.test(tab.url)) return false
+          const title = tabTitle(tab).toLowerCase()
+          return !query || title.includes(query) || tab.url.toLowerCase().includes(query)
+        })
+
+        const realCount = snapshot.tabs.filter((tab) => !/^traffic:\/\/tabs\/?$/i.test(tab.url)).length
+        subtitle.textContent =
+          realCount === 0
+            ? 'No other tabs are open'
+            : realCount.toLocaleString() +
+              (realCount === 1 ? ' open tab' : ' open tabs') +
+              (snapshot.splitTabId ? ' — split view active' : '')
+
+        content.textContent = ''
+
+        if (visible.length === 0) {
+          const empty = el('div', 'empty')
+          empty.appendChild(el('div', 'empty-title', query ? 'No matching tabs' : 'No open tabs'))
+          empty.appendChild(
+            el(
+              'div',
+              'empty-text',
+              query
+                ? 'Nothing open matches “' + searchInput.value.trim() + '”.'
+                : 'Open a new tab to get started, then use this overview (Ctrl+Shift+A) to find and switch between tabs.'
+            )
+          )
+          content.appendChild(empty)
+          return
+        }
+
+        const grid = el('div', 'grid')
+        for (const tab of visible) {
+          const active = tab.id === snapshot.activeTabId
+          const split = tab.id === snapshot.splitTabId
+          const card = el(
+            'div',
+            'card' +
+              (active ? ' is-active' : '') +
+              (tab.isPrivate ? ' is-private' : '') +
+              (tab.isHibernated ? ' is-hibernated' : '')
+          )
+          card.setAttribute('role', 'button')
+          card.tabIndex = 0
+          card.title = tab.url
+          const open = () => api.activateTab(tab.id)
+          card.addEventListener('click', open)
+          card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              open()
+            }
+          })
+
+          const top = el('div', 'card-top')
+          const fav = el('div', 'favicon' + (tab.isPrivate ? ' is-private' : ''))
+          const host = hostOf(tab.url)
+          if (tab.isPrivate) {
+            fav.textContent = '◐'
+          } else if (tab.faviconUrl && !tab.isHibernated) {
+            const img = document.createElement('img')
+            img.alt = ''
+            img.src = tab.faviconUrl
+            img.addEventListener('error', () => {
+              fav.textContent = ''
+              fav.textContent = (tabTitle(tab).trim().charAt(0) || '?').toUpperCase()
+              fav.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+            })
+            fav.appendChild(img)
+          } else {
+            fav.textContent = (tabTitle(tab).trim().charAt(0) || '?').toUpperCase()
+            fav.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+          }
+          top.appendChild(fav)
+          top.appendChild(el('div', 'card-title', tabTitle(tab)))
+
+          const close = el('button', 'card-close')
+          close.type = 'button'
+          close.title = 'Close tab'
+          close.setAttribute('aria-label', 'Close ' + tabTitle(tab))
+          close.innerHTML =
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+          close.addEventListener('click', async (event) => {
+            event.stopPropagation()
+            await api.closeTab(tab.id)
+            await refresh(true)
+          })
+          top.appendChild(close)
+          card.appendChild(top)
+
+          card.appendChild(el('div', 'card-url', host || tab.url))
+
+          const badges = el('div', 'badges')
+          if (active) badges.appendChild(el('span', 'badge active', 'Current'))
+          if (split) badges.appendChild(el('span', 'badge active', 'Split view'))
+          if (tab.isPrivate) badges.appendChild(el('span', 'badge private', 'Private'))
+          if (tab.groupName) {
+            const group = el('span', 'badge group', tab.groupName)
+            group.style.background = tab.groupColor || '#3f83f8'
+            badges.appendChild(group)
+          }
+          if (tab.isHibernated) badges.appendChild(el('span', 'badge sleep', 'Sleeping'))
+          if (badges.childNodes.length > 0) card.appendChild(badges)
+
+          const picker = el('div', 'group-picker')
+          picker.appendChild(el('span', 'group-picker-label', 'Group'))
+          for (const group of GROUPS) {
+            const dot = el('button', 'group-dot' + (tab.groupColor === group.hex ? ' is-selected' : ''))
+            dot.type = 'button'
+            dot.title = group.label + ' group'
+            dot.setAttribute('aria-label', 'Add ' + tabTitle(tab) + ' to ' + group.label + ' group')
+            dot.style.background = group.hex
+            dot.addEventListener('click', async (event) => {
+              event.stopPropagation()
+              await api.groupTab(tab.id, group.key)
+              await refresh(true)
+            })
+            picker.appendChild(dot)
+          }
+          if (tab.groupId) {
+            const ungroup = el('button', 'ungroup', 'Ungroup')
+            ungroup.type = 'button'
+            ungroup.addEventListener('click', async (event) => {
+              event.stopPropagation()
+              await api.ungroupTab(tab.id)
+              await refresh(true)
+            })
+            picker.appendChild(ungroup)
+          }
+          card.appendChild(picker)
+
+          grid.appendChild(card)
+        }
+        content.appendChild(grid)
+      }
+
+      async function refresh(force) {
+        try {
+          const next = await api.getTabs()
+          const json = JSON.stringify(next)
+          if (force || json !== lastJson) {
+            lastJson = json
+            snapshot = next
+            render()
+          }
+        } catch {
+          // bridge unavailable
+        }
+      }
+
+      searchInput.addEventListener('input', render)
+      document.getElementById('new-tab').addEventListener('click', () => api.createTab())
+
+      refresh(true)
+      setInterval(() => refresh(false), 1200)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh(true)
+      })
+    </script>
+  </body>
+</html>
