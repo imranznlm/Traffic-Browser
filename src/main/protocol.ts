@@ -1,6 +1,7 @@
 import { app, protocol } from 'electron'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { extname, join, resolve } from 'node:path'
+import { getSettings } from './settings'
 
 const PAGES: Record<string, string> = {
   start: 'start.html',
@@ -38,6 +39,9 @@ export function registerProtocolHandlers(): void {
       return new Response('Bad request', { status: 400 })
     }
 
+    // User-chosen picture shown behind the Start page favorites.
+    if (url.host === 'start-background') return serveStartBackground()
+
     const file = PAGES[url.host]
     if (!file) return new Response('Not found', { status: 404 })
 
@@ -53,4 +57,32 @@ export function registerProtocolHandlers(): void {
       )
     }
   })
+}
+
+const IMAGE_MIME: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.bmp': 'image/bmp',
+  '.avif': 'image/avif'
+}
+
+async function serveStartBackground(): Promise<Response> {
+  const file = getSettings().startBackground
+  if (!file) return new Response('Not found', { status: 404 })
+  // Only ever serve a picture from inside Traffic's own user data folder.
+  const root = resolve(app.getPath('userData'))
+  const target = resolve(file)
+  if (!target.startsWith(root)) return new Response('Not found', { status: 404 })
+  try {
+    const data = await readFile(target)
+    const mime = IMAGE_MIME[extname(target).toLowerCase()] ?? 'application/octet-stream'
+    return new Response(new Uint8Array(data), {
+      headers: { 'content-type': mime, 'cache-control': 'no-store' }
+    })
+  } catch {
+    return new Response('Not found', { status: 404 })
+  }
 }

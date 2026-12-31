@@ -2,8 +2,18 @@
 // Kept intentionally conservative: hide obvious automation markers without
 // changing values that legitimately vary between browsers, so sites don't break.
 
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import type { IpcRendererEvent } from 'electron'
+
+// Electron disables visual zoom (pinch) by default. Re-enable it with a
+// safe range: min 1 so the initial scale is never collapsed.
+try {
+  // webFrame typings say the call returns void, but at runtime it may
+  // return a Promise; normalize so we never get an unhandled rejection.
+  void Promise.resolve(webFrame.setVisualZoomLevelLimits(1, 5)).catch(() => {})
+} catch {
+  // ignore
+}
 
 const defineGetter = (target: object, property: string, value: unknown): void => {
   try {
@@ -15,6 +25,20 @@ const defineGetter = (target: object, property: string, value: unknown): void =>
 
 try {
   if (navigator.webdriver) defineGetter(navigator, 'webdriver', undefined)
+} catch {
+  // ignore
+}
+
+// Let the browser chrome know when the page itself is clicked, so open
+// popovers (privacy shield, downloads, extensions, site info) can dismiss.
+try {
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      if (window === window.top) ipcRenderer.send('page:pointerdown')
+    },
+    { capture: true, passive: true }
+  )
 } catch {
   // ignore
 }
@@ -39,6 +63,12 @@ if (location.protocol === 'traffic:') {
     activateTab: (id: string) => ipcRenderer.invoke('internal:activateTab', id),
     closeTab: (id: string) => ipcRenderer.invoke('internal:closeTab', id),
     createTab: () => ipcRenderer.invoke('internal:createTab'),
+    getFavorites: () => ipcRenderer.invoke('internal:getFavorites'),
+    addFavorite: (name: string, url: string) => ipcRenderer.invoke('internal:addFavorite', name, url),
+    removeFavorite: (id: string) => ipcRenderer.invoke('internal:removeFavorite', id),
+    getStartBackground: () => ipcRenderer.invoke('internal:getStartBackground'),
+    chooseStartBackground: () => ipcRenderer.invoke('internal:chooseStartBackground'),
+    clearStartBackground: () => ipcRenderer.invoke('internal:clearStartBackground'),
     getWebApps: () => ipcRenderer.invoke('internal:getWebApps'),
     openWebApp: (id: string) => ipcRenderer.invoke('internal:openWebApp', id),
     removeWebApp: (id: string) => ipcRenderer.invoke('internal:removeWebApp', id),

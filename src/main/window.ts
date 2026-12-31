@@ -1,7 +1,9 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell, webContents } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, session, shell, webContents } from 'electron'
 import type { MenuItemConstructorOptions } from 'electron'
-import { join } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import { extname, join } from 'node:path'
 import { TabManager } from './tabs'
+import { favoriteStore } from './favorites'
 import { installThirdPartyCookieBlocking } from './cookies'
 import type { PrivacyEngine } from './privacy'
 import type { DownloadManager } from './downloads'
@@ -12,10 +14,15 @@ import type { WebAppManager } from './webapps'
 import type { ExtensionManager } from './extensions'
 import { loadSession, saveSession } from './sessionStore'
 import { getSettings, saveSettings, THEME_NAMES } from './settings'
+import { SITE_PERMISSIONS, SITE_PERMISSION_IDS, originOf, permissionStore } from './permissions'
+import type { PermissionDecision } from './permissions'
 import { SEARCH_ENGINES } from '@shared/search'
 import type {
+  DownloadInfo,
   DownloadsIndicator,
+  ExtensionSummary,
   InternalPage,
+  SiteInfo,
   PrivacyState,
   Rect,
   ResolvedTheme,
@@ -31,6 +38,7 @@ const HANDLED_CHANNELS = [
   'window:toggleMaximize',
   'window:close',
   'window:getState',
+  'window:newPrivate',
   'tabs:getState',
   'tabs:create',
   'tabs:createPrivate',
@@ -49,7 +57,14 @@ const HANDLED_CHANNELS = [
   'shield:toggle',
   'shield:close',
   'menu:show',
+  'menu:showShare',
   'downloads:getState',
+  'downloads:list',
+  'downloads:open',
+  'downloads:showInFolder',
+  'downloads:cancel',
+  'downloads:panel:toggle',
+  'downloads:panel:close',
   'bookmarks:getState',
   'bookmarks:toggle',
   'bookmarks:remove',
@@ -75,6 +90,12 @@ const HANDLED_CHANNELS = [
   'internal:closeTab',
   'internal:createTab',
   'internal:switchTab',
+  'internal:getFavorites',
+  'internal:addFavorite',
+  'internal:removeFavorite',
+  'internal:getStartBackground',
+  'internal:chooseStartBackground',
+  'internal:clearStartBackground',
   'internal:getWebApps',
   'internal:openWebApp',
   'internal:removeWebApp',
@@ -89,8 +110,20 @@ const HANDLED_CHANNELS = [
   'theme:get',
   'extensions:getActions',
   'extensions:openPopup',
-  'extensions:closePopup'
+  'extensions:closePopup',
+  'extensions:list',
+  'extensions:setEnabled',
+  'extensions:remove',
+  'extensions:panel:toggle',
+  'extensions:panel:close',
+  'siteInfo:get',
+  'siteInfo:setPermission',
+  'siteInfo:clearData',
+  'siteInfo:panel:toggle',
+  'siteInfo:panel:close'
 ]
+
+type PanelKind = 'downloads' | 'extensions' | 'siteinfo'
 
 const INTERNAL_URLS: Record<InternalPage, string> = {
   settings: 'traffic://settings/',
@@ -107,6 +140,13 @@ const SHIELD_OVERLAY_HEIGHT = 480
 const PRIVATE_PARTITION = 'traffic-private'
 const EXTENSION_POPUP_WIDTH = 380
 const EXTENSION_POPUP_HEIGHT = 520
+const PANEL_WIDTH: Record<PanelKind, number> = { downloads: 380, extensions: 340, siteinfo: 380 }
+const PANEL_HEIGHT: Record<PanelKind, number> = { downloads: 440, extensions: 420, siteinfo: 580 }
+const PANEL_CHANNEL: Record<PanelKind, string> = {
+  downloads: 'downloads:panel',
+  extensions: 'extensions:panel',
+  siteinfo: 'siteInfo:panel'
+}
 
 function isThemeName(value: unknown): value is ThemeName {
   return typeof value === 'string' && (THEME_NAMES as readonly string[]).includes(value)
@@ -133,6 +173,19 @@ export class WindowController {
   tabs: TabManager | null = null
   private topHeight = 77
   private ipcRegistered = false
+  private static readonly all = new Set<WindowController>()
+  private static globalIpcRegistered = false
+  private static fromEvent(event: Electron.IpcMainInvokeEvent): WindowController | null {
+    const wcId = event.sender.id
+    for (const c of WindowController.all) {
+      if (c.win && !c.win.isDestroyed() && c.win.webContents.id === wcId) return c
+    }
+    // fallback: focused window
+    for (const c of WindowController.all) {
+      if (c.win && !c.win.isDestroyed() && c.win.isFocused()) return c
+    }
+    return [...WindowController.all][0] ?? null
+  }
   private cookiesInstalled = false
   private shieldWin: BrowserWindow | null = null
   private shieldOpenedAt = 0
@@ -142,7 +195,15 @@ export class WindowController {
   private extensionPopupId: string | null = null
   private extensionPopupClosedId: string | null = null
   private extensionPopupClosedAt = 0
+  private panelWin: BrowserWindow | null = null
+  private panelKind: PanelKind | null = null
+  private panelOpenedAt = 0
+  private panelClosedAt = 0
+  private panelClosedKind: PanelKind | null = null
   private themeListenerInstalled = false
+
+  private readonly privateWindow: boolean
+  private readonly onNewPrivateWindow: () => void
 
   constructor(
     private readonly privacy: PrivacyEngine,
@@ -151,10 +212,15 @@ export class WindowController {
     private readonly bookmarks: BookmarkStore,
     private readonly zoom: ZoomStore,
     private readonly webapps: WebAppManager,
-    private readonly extensions: ExtensionManager
-  ) {}
+    private readonly extensions: ExtensionManager,
+    options?: { privateWindow?: boolean; onNewPrivateWindow?: () => void }
+  ) {
+    this.privateWindow = !!options?.privateWindow
+    this.onNewPrivateWindow = options?.onNewPrivateWindow ?? (() => {})
+  }
 
   create(): void {
+    WindowController.all.add(this)
     this.applyThemeSource()
     const win = new BrowserWindow({
       width: 1280,
@@ -221,6 +287,9 @@ export class WindowController {
       if (this.shieldWin && Date.now() - this.shieldOpenedAt > 150) {
         this.closeShieldOverlay(true)
       }
+      if (this.panelWin && Date.now() - this.panelOpenedAt > 150) {
+        this.closePanel(true)
+      }
     })
     win.on('blur', emitState)
     win.on('restore', emitState)
@@ -228,21 +297,26 @@ export class WindowController {
       this.tabs?.layout()
       this.closeShieldOverlay()
       this.closeExtensionPopup()
+      this.closePanel()
     })
     win.on('move', () => {
       this.closeShieldOverlay()
       this.closeExtensionPopup()
+      this.closePanel()
     })
     win.on('minimize', () => {
       this.closeShieldOverlay()
       this.closeExtensionPopup()
+      this.closePanel()
     })
     win.on('close', () => this.saveSessionNow())
     win.on('closed', () => {
       this.closeShieldOverlay()
       this.closeExtensionPopup()
+      this.closePanel()
       this.win = null
       this.tabs = null
+      WindowController.all.delete(this)
       this.unregisterIpc()
       this.history.flush()
       this.bookmarks.flush()
@@ -274,11 +348,15 @@ export class WindowController {
       void win.loadFile(join(__dirname, '../renderer/index.html'))
     }
 
-    const saved = getSettings().restoreSession ? loadSession() : null
-    if (saved && saved.tabs.length > 0) {
-      this.tabs.restoreSession({ tabs: saved.tabs, activeIndex: saved.activeIndex })
+    if (this.privateWindow) {
+      this.tabs.createPrivate()
     } else {
-      this.tabs.create()
+      const saved = getSettings().restoreSession ? loadSession() : null
+      if (saved && saved.tabs.length > 0) {
+        this.tabs.restoreSession({ tabs: saved.tabs, activeIndex: saved.activeIndex })
+      } else {
+        this.tabs.create()
+      }
     }
     this.emitPrivacyState()
     this.emitDownloadsState()
@@ -343,6 +421,9 @@ export class WindowController {
     if (!win || win.isDestroyed()) return
     const state: DownloadsIndicator = { active: this.downloads.hasActive() }
     win.webContents.send('downloads:state', state)
+    if (this.panelWin && !this.panelWin.isDestroyed() && this.panelKind === 'downloads') {
+      this.panelWin.webContents.send('downloads:state', state)
+    }
   }
 
   private emitBookmarksState(): void {
@@ -429,6 +510,197 @@ export class WindowController {
     this.emitShieldState(false)
   }
 
+  /* ---------- Toolbar popover panels (downloads / extensions) ---------- */
+
+  private emitPanelState(kind: PanelKind, open: boolean): void {
+    const win = this.win
+    if (!win || win.isDestroyed()) return
+    win.webContents.send(PANEL_CHANNEL[kind], open)
+  }
+
+  private togglePanel(kind: PanelKind, rect?: Rect): void {
+    if (this.panelWin && !this.panelWin.isDestroyed()) {
+      const same = this.panelKind === kind
+      this.closePanel()
+      if (same) return
+    } else if (this.panelClosedKind === kind && Date.now() - this.panelClosedAt < 300) {
+      // The click that focused the main window already closed this panel.
+      this.panelClosedKind = null
+      return
+    }
+    this.openPanel(kind, rect)
+  }
+
+  private openPanel(kind: PanelKind, rect?: Rect): void {
+    const win = this.win
+    if (!win || win.isDestroyed()) return
+    if (this.panelWin && !this.panelWin.isDestroyed()) this.closePanel()
+
+    const width = PANEL_WIDTH[kind]
+    const height = PANEL_HEIGHT[kind]
+    const bounds = win.getContentBounds()
+    let x = Math.round(bounds.x + bounds.width - width - 6)
+    let y = Math.round(bounds.y + 70)
+    if (rect && Number.isFinite(rect.x) && Number.isFinite(rect.y)) {
+      // Anchor under the clicked toolbar element (e.g. the lock icon in the omnibox).
+      x = Math.round(bounds.x + rect.x - 12)
+      y = Math.round(bounds.y + rect.y + (Number.isFinite(rect.height) ? rect.height : 0) + 8)
+    }
+    x = Math.max(bounds.x + 6, Math.min(x, bounds.x + bounds.width - width - 6))
+    y = Math.max(bounds.y + 6, Math.min(y, bounds.y + bounds.height - height - 6))
+    const popup = new BrowserWindow({
+      parent: win,
+      width,
+      height,
+      x,
+      y,
+      frame: false,
+      transparent: true,
+      backgroundColor: '#00000000',
+      hasShadow: false,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      show: false,
+      roundedCorners: false,
+      webPreferences: {
+        preload: join(__dirname, '../preload/index.js'),
+        contextIsolation: true,
+        sandbox: false,
+        spellcheck: false
+      }
+    })
+    this.panelWin = popup
+    this.panelKind = kind
+    this.panelOpenedAt = Date.now()
+
+    popup.once('ready-to-show', () => {
+      if (popup.isDestroyed()) return
+      popup.showInactive()
+      popup.moveTop()
+    })
+    popup.on('closed', () => {
+      if (this.panelWin === popup) {
+        this.panelWin = null
+        this.panelKind = null
+      }
+      this.emitPanelState(kind, false)
+    })
+    popup.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape') {
+        event.preventDefault()
+        this.closePanel()
+      }
+    })
+
+    if (process.env['ELECTRON_RENDERER_URL']) {
+      void popup.loadURL(`${process.env['ELECTRON_RENDERER_URL']}?overlay=${kind}-panel`)
+    } else {
+      void popup.loadFile(join(__dirname, '../renderer/index.html'), { query: { overlay: `${kind}-panel` } })
+    }
+    this.emitPanelState(kind, true)
+  }
+
+  /* ---------- Site information (lock icon in the address bar) ---------- */
+
+  private async buildSiteInfo(): Promise<SiteInfo | null> {
+    const active = this.tabs?.getActiveInfo()
+    if (!active) return null
+    const { url, isPrivate } = active
+
+    let protocol = ''
+    let host = ''
+    try {
+      const parsed = new URL(url)
+      protocol = parsed.protocol
+      host = parsed.hostname
+    } catch {
+      // keep defaults for malformed URLs
+    }
+
+    const isInternal = protocol === 'traffic:'
+    const origin = originOf(url)
+    const secure = protocol === 'https:' || isInternal
+
+    const snapshot = this.tabs?.snapshot()
+    const activeTab = snapshot?.tabs.find((tab) => tab.id === snapshot.activeTabId)
+    const targetSession = isPrivate ? session.fromPartition(PRIVATE_PARTITION) : session.defaultSession
+
+    let cookieCount = 0
+    if (origin) {
+      try {
+        cookieCount = (await targetSession.cookies.get({ url: origin })).length
+      } catch {
+        cookieCount = 0
+      }
+    }
+
+    const permissions = origin
+      ? SITE_PERMISSIONS.map((entry) => ({
+          id: entry.id,
+          label: entry.label,
+          description: entry.description,
+          state: permissionStore.get(origin, entry.id)
+        }))
+      : []
+
+    return {
+      url,
+      host,
+      origin,
+      protocol,
+      secure,
+      isPrivate,
+      isInternal,
+      blockedCount: activeTab?.blockedCount ?? 0,
+      cookieCount,
+      permissions
+    }
+  }
+
+  private async setSitePermission(permission: unknown, state: unknown): Promise<SiteInfo | null> {
+    if (typeof permission !== 'string' || !SITE_PERMISSION_IDS.has(permission)) return this.buildSiteInfo()
+    if (state !== 'allow' && state !== 'block' && state !== 'default') return this.buildSiteInfo()
+    const active = this.tabs?.getActiveInfo()
+    const origin = originOf(active?.url)
+    if (!origin) return this.buildSiteInfo()
+    permissionStore.set(origin, permission, state as PermissionDecision)
+    return this.buildSiteInfo()
+  }
+
+  private async clearSiteData(): Promise<SiteInfo | null> {
+    const active = this.tabs?.getActiveInfo()
+    const origin = originOf(active?.url)
+    if (active && origin) {
+      const targetSession = active.isPrivate
+        ? session.fromPartition(PRIVATE_PARTITION)
+        : session.defaultSession
+      try {
+        await targetSession.clearStorageData({ origin })
+      } catch (error) {
+        console.error('[traffic] failed to clear site data:', error)
+      }
+    }
+    return this.buildSiteInfo()
+  }
+
+  private closePanel(fromFocus = false): void {
+    const popup = this.panelWin
+    if (!popup) return
+    // Ignore the focus bounce that happens right as the panel is being shown.
+    if (fromFocus && Date.now() - this.panelOpenedAt < 150) return
+    const kind = this.panelKind
+    this.panelWin = null
+    this.panelKind = null
+    this.panelClosedKind = kind
+    this.panelClosedAt = Date.now()
+    if (!popup.isDestroyed()) popup.close()
+    if (kind) this.emitPanelState(kind, false)
+  }
+
   /* ---------- Themes ---------- */
 
   private resolvedTheme(): ResolvedTheme {
@@ -450,6 +722,9 @@ export class WindowController {
     if (this.extensionPopup && !this.extensionPopup.isDestroyed()) {
       this.extensionPopup.webContents.send('theme:state', theme)
     }
+    if (this.panelWin && !this.panelWin.isDestroyed()) {
+      this.panelWin.webContents.send('theme:state', theme)
+    }
     // Internal pages (Start, Settings, ...) listen for the resolved theme via the internal bridge.
     for (const contents of webContents.getAllWebContents()) {
       if (!contents.isDestroyed()) contents.send('theme:changed', theme)
@@ -469,7 +744,32 @@ export class WindowController {
   private emitExtensionActions(): void {
     const win = this.win
     if (!win || win.isDestroyed()) return
-    win.webContents.send('extensions:actions', this.extensions.getActions())
+    const actions = this.extensions.getActions()
+    win.webContents.send('extensions:actions', actions)
+    if (this.panelWin && !this.panelWin.isDestroyed() && this.panelKind === 'extensions') {
+      this.panelWin.webContents.send('extensions:actions', actions)
+    }
+  }
+
+  private readonly onPagePointerDown = (): void => {
+    this.closePanel()
+    this.closeShieldOverlay()
+  }
+
+  private extensionSummaries(): ExtensionSummary[] {
+    return this.extensions.list().map((info) => ({
+      id: info.id,
+      name: info.name,
+      version: info.version,
+      description: info.description,
+      enabled: info.enabled,
+      loaded: info.loaded,
+      error: info.error,
+      icon: info.icon,
+      actionIcon: info.actionIcon,
+      actionTitle: info.actionTitle,
+      popup: info.popup
+    }))
   }
 
   private openExtensionPopup(id: string, rect: { x: number; y: number; width: number; height: number }): void {
@@ -613,6 +913,7 @@ export class WindowController {
   /* ---------- Internal pages & menu ---------- */
 
   private openInternal(page: InternalPage): void {
+    this.closePanel()
     const url = INTERNAL_URLS[page]
     if (url) this.tabs?.openInternalPage(url)
   }
@@ -661,6 +962,82 @@ export class WindowController {
     if (entry) this.webapps.open(entry.id)
   }
 
+  /** URL of the saved Start page background picture (with a cache-busting version). */
+  private startBackgroundInfo(): { url: string | null } {
+    const file = getSettings().startBackground
+    if (!file || !existsSync(file)) return { url: null }
+    let version = Date.now()
+    try {
+      version = Math.floor(statSync(file).mtimeMs)
+    } catch {
+      // keep timestamp fallback
+    }
+    return { url: `traffic://start-background/current?v=${version}` }
+  }
+
+  private async chooseStartBackground(): Promise<{
+    ok: boolean
+    canceled?: boolean
+    error?: string
+    url?: string | null
+  }> {
+    const win = this.win
+    if (!win || win.isDestroyed()) return { ok: false, error: 'Window unavailable' }
+    const result = await dialog.showOpenDialog(win, {
+      title: 'Choose a background picture',
+      buttonLabel: 'Use picture',
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'] }]
+    })
+    if (result.canceled || !result.filePaths[0]) return { ok: false, canceled: true }
+
+    const source = result.filePaths[0]
+    const ext = extname(source).toLowerCase()
+    const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.avif']
+    if (!allowed.includes(ext)) return { ok: false, error: 'Unsupported image format' }
+
+    let size = 0
+    try {
+      size = statSync(source).size
+    } catch {
+      return { ok: false, error: 'Could not read that picture' }
+    }
+    if (size <= 0) return { ok: false, error: 'That picture is empty' }
+    if (size > 40 * 1024 * 1024) return { ok: false, error: 'Pick a picture smaller than 40 MB' }
+
+    try {
+      const dir = join(app.getPath('userData'), 'start-backgrounds')
+      mkdirSync(dir, { recursive: true })
+      const dest = join(dir, `background-${Date.now()}${ext}`)
+      copyFileSync(source, dest)
+      const previous = getSettings().startBackground
+      saveSettings({ startBackground: dest })
+      if (previous && previous !== dest) {
+        try {
+          rmSync(previous, { force: true })
+        } catch {
+          // best-effort cleanup
+        }
+      }
+      return { ok: true, url: this.startBackgroundInfo().url }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Could not save that picture' }
+    }
+  }
+
+  private clearStartBackground(): { ok: boolean; url: null } {
+    const previous = getSettings().startBackground
+    saveSettings({ startBackground: null })
+    if (previous) {
+      try {
+        rmSync(previous, { force: true })
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    return { ok: true, url: null }
+  }
+
   private internalData(): Record<string, unknown> {
     return {
       settings: getSettings(),
@@ -673,8 +1050,8 @@ export class WindowController {
   }
 
   private registerIpc(): void {
-    if (this.ipcRegistered) return
-    this.ipcRegistered = true
+    if (WindowController.globalIpcRegistered) return
+    WindowController.globalIpcRegistered = true
 
     ipcMain.handle('window:minimize', () => {
       this.win?.minimize()
@@ -688,6 +1065,10 @@ export class WindowController {
     ipcMain.handle('window:close', () => {
       this.win?.close()
     })
+    ipcMain.handle('window:newPrivate', () => {
+      this.onNewPrivateWindow()
+    })
+
     ipcMain.handle('window:getState', (): WindowState => {
       const win = this.win
       return {
@@ -765,6 +1146,45 @@ export class WindowController {
     ipcMain.handle('shield:toggle', () => this.toggleShieldOverlay())
     ipcMain.handle('shield:close', () => this.closeShieldOverlay())
 
+    ipcMain.handle('menu:showShare', (_event, anchor: { x?: number; y?: number }) => {
+      const win = this.win
+      if (!win || win.isDestroyed()) return
+      const snap = this.tabs?.snapshot()
+      const active = snap?.tabs.find((t) => t.id === snap.activeTabId)
+      const url = active?.url ?? ''
+      const title = active?.title ?? ''
+      const canShare = !!url && /^https?:/i.test(url)
+      const template: MenuItemConstructorOptions[] = [
+        {
+          label: 'Copy Link',
+          enabled: !!url,
+          click: () => {
+            if (url) clipboard.writeText(url)
+          }
+        },
+        {
+          label: 'Copy Title',
+          enabled: !!title,
+          click: () => {
+            if (title) clipboard.writeText(title)
+          }
+        },
+        { type: 'separator' },
+        {
+          label: 'Open in Default Browser',
+          enabled: canShare,
+          click: () => {
+            if (canShare) void shell.openExternal(url)
+          }
+        }
+      ]
+      Menu.buildFromTemplate(template).popup({
+        window: win,
+        x: Math.round(Number(anchor?.x) || 0),
+        y: Math.round(Number(anchor?.y) || 0)
+      })
+    })
+
     ipcMain.handle('menu:show', (_event, anchor: { x?: number; y?: number }) => {
       const win = this.win
       if (!win || win.isDestroyed()) return
@@ -819,6 +1239,50 @@ export class WindowController {
     })
 
     ipcMain.handle('downloads:getState', (): DownloadsIndicator => ({ active: this.downloads.hasActive() }))
+    ipcMain.handle('downloads:list', (): DownloadInfo[] => this.downloads.list())
+    ipcMain.handle('downloads:open', (_event, id: unknown) => {
+      if (typeof id === 'string') this.downloads.open(id)
+    })
+    ipcMain.handle('downloads:showInFolder', (_event, id: unknown) => {
+      if (typeof id === 'string') this.downloads.showInFolder(id)
+    })
+    ipcMain.handle('downloads:cancel', (_event, id: unknown) => {
+      if (typeof id === 'string') this.downloads.cancel(id)
+    })
+    ipcMain.handle('downloads:panel:toggle', () => this.togglePanel('downloads'))
+    ipcMain.handle('downloads:panel:close', () => this.closePanel())
+
+    ipcMain.handle('extensions:list', (): ExtensionSummary[] => this.extensionSummaries())
+    ipcMain.handle('extensions:setEnabled', async (_event, id: unknown, enabled: unknown) => {
+      if (typeof id !== 'string') return this.extensionSummaries()
+      await this.extensions.setEnabled(id, !!enabled)
+      this.emitExtensionActions()
+      return this.extensionSummaries()
+    })
+    ipcMain.handle('extensions:remove', async (_event, id: unknown) => {
+      if (typeof id !== 'string') return this.extensionSummaries()
+      await this.extensions.remove(id)
+      this.emitExtensionActions()
+      return this.extensionSummaries()
+    })
+    ipcMain.handle('extensions:panel:toggle', () => this.togglePanel('extensions'))
+    ipcMain.handle('extensions:panel:close', () => this.closePanel())
+
+    ipcMain.handle('siteInfo:get', () => this.buildSiteInfo())
+    ipcMain.handle('siteInfo:setPermission', (_event, permission: unknown, state: unknown) =>
+      this.setSitePermission(permission, state)
+    )
+    ipcMain.handle('siteInfo:clearData', () => this.clearSiteData())
+    ipcMain.handle('siteInfo:panel:toggle', (_event, rect: unknown) => {
+      const r = (rect && typeof rect === 'object' ? rect : {}) as Record<string, unknown>
+      this.togglePanel('siteinfo', {
+        x: Number(r.x),
+        y: Number(r.y),
+        width: Number(r.width),
+        height: Number(r.height)
+      })
+    })
+    ipcMain.handle('siteInfo:panel:close', () => this.closePanel())
 
     ipcMain.handle('bookmarks:getState', () => this.bookmarks.list())
     ipcMain.handle('bookmarks:toggle', (_event, url: string, title: string) => {
@@ -843,6 +1307,7 @@ export class WindowController {
 
     ipcMain.handle('internal:open', (_event, page: InternalPage) => {
       this.closeShieldOverlay()
+      this.closePanel()
       this.openInternal(page)
     })
     ipcMain.handle('internal:getData', () => this.internalData())
@@ -910,6 +1375,18 @@ export class WindowController {
     ipcMain.handle('internal:ungroupTab', (_event, id: string) => {
       if (typeof id === 'string') this.tabs?.ungroupTab(id)
     })
+
+    ipcMain.handle('internal:getFavorites', () => favoriteStore.list())
+    ipcMain.handle('internal:addFavorite', (_event, name: unknown, url: unknown) =>
+      favoriteStore.add(String(name ?? ''), String(url ?? ''))
+    )
+    ipcMain.handle('internal:removeFavorite', (_event, id: unknown) => ({
+      ok: true,
+      favorites: favoriteStore.remove(String(id ?? ''))
+    }))
+    ipcMain.handle('internal:getStartBackground', () => this.startBackgroundInfo())
+    ipcMain.handle('internal:chooseStartBackground', () => this.chooseStartBackground())
+    ipcMain.handle('internal:clearStartBackground', () => this.clearStartBackground())
 
     ipcMain.handle('internal:getWebApps', () => this.webapps.list())
     ipcMain.handle('internal:openWebApp', (_event, id: string) => {
@@ -983,6 +1460,8 @@ export class WindowController {
       return list
     })
 
+    ipcMain.on('page:pointerdown', this.onPagePointerDown)
+
     ipcMain.on('layout:setTopHeight', (_event, height: number) => {
       if (typeof height !== 'number' || !Number.isFinite(height)) return
       const next = Math.max(0, Math.round(height))
@@ -996,6 +1475,7 @@ export class WindowController {
     if (!this.ipcRegistered) return
     this.ipcRegistered = false
     for (const channel of HANDLED_CHANNELS) ipcMain.removeHandler(channel)
+    ipcMain.removeListener('page:pointerdown', this.onPagePointerDown)
     ipcMain.removeAllListeners('layout:setTopHeight')
   }
 }

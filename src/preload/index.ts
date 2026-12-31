@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import type {
   BookmarkEntry,
@@ -17,6 +17,16 @@ import type {
   ZoomAction
 } from '@shared/types'
 
+// Electron disables visual zoom (pinch) by default. Re-enable it with a
+// safe range: min 1 so the initial scale is never collapsed.
+try {
+  // webFrame typings say the call returns void, but at runtime it may
+  // return a Promise; normalize so we never get an unhandled rejection.
+  void Promise.resolve(webFrame.setVisualZoomLevelLimits(1, 5)).catch(() => {})
+} catch {
+  // ignore
+}
+
 function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
   const listener = (_event: IpcRendererEvent, payload: T): void => callback(payload)
   ipcRenderer.on(channel, listener)
@@ -31,6 +41,7 @@ const api: TrafficApi = {
     toggleMaximize: () => ipcRenderer.invoke('window:toggleMaximize'),
     close: () => ipcRenderer.invoke('window:close'),
     getState: () => ipcRenderer.invoke('window:getState'),
+    newPrivate: () => ipcRenderer.invoke('window:newPrivate'),
     onState: (cb) => subscribe<WindowState>('window:state', cb)
   },
   tabs: {
@@ -60,11 +71,27 @@ const api: TrafficApi = {
     onState: (cb) => subscribe<boolean>('shield:state', cb)
   },
   menu: {
-    show: (x, y) => ipcRenderer.invoke('menu:show', { x, y })
+    show: (x, y) => ipcRenderer.invoke('menu:show', { x, y }),
+    showShare: (x, y) => ipcRenderer.invoke('menu:showShare', { x, y })
+  },
+  siteInfo: {
+    get: () => ipcRenderer.invoke('siteInfo:get'),
+    setPermission: (permission, state) => ipcRenderer.invoke('siteInfo:setPermission', permission, state),
+    clearData: () => ipcRenderer.invoke('siteInfo:clearData'),
+    togglePanel: (rect: Rect) => ipcRenderer.invoke('siteInfo:panel:toggle', rect),
+    closePanel: () => ipcRenderer.invoke('siteInfo:panel:close'),
+    onPanel: (cb) => subscribe<boolean>('siteInfo:panel', cb)
   },
   downloads: {
     getState: () => ipcRenderer.invoke('downloads:getState'),
-    onState: (cb) => subscribe<DownloadsIndicator>('downloads:state', cb)
+    onState: (cb) => subscribe<DownloadsIndicator>('downloads:state', cb),
+    list: () => ipcRenderer.invoke('downloads:list'),
+    open: (id) => ipcRenderer.invoke('downloads:open', id),
+    showInFolder: (id) => ipcRenderer.invoke('downloads:showInFolder', id),
+    cancel: (id) => ipcRenderer.invoke('downloads:cancel', id),
+    togglePanel: () => ipcRenderer.invoke('downloads:panel:toggle'),
+    closePanel: () => ipcRenderer.invoke('downloads:panel:close'),
+    onPanel: (cb) => subscribe<boolean>('downloads:panel', cb)
   },
   internal: {
     open: (page: InternalPage) => ipcRenderer.invoke('internal:open', page)
@@ -95,7 +122,13 @@ const api: TrafficApi = {
     getActions: () => ipcRenderer.invoke('extensions:getActions'),
     openPopup: (id: string, rect: Rect) => ipcRenderer.invoke('extensions:openPopup', id, rect),
     closePopup: () => ipcRenderer.invoke('extensions:closePopup'),
-    onActions: (cb) => subscribe<ExtensionAction[]>('extensions:actions', cb)
+    onActions: (cb) => subscribe<ExtensionAction[]>('extensions:actions', cb),
+    list: () => ipcRenderer.invoke('extensions:list'),
+    setEnabled: (id, enabled) => ipcRenderer.invoke('extensions:setEnabled', id, enabled),
+    remove: (id) => ipcRenderer.invoke('extensions:remove', id),
+    togglePanel: () => ipcRenderer.invoke('extensions:panel:toggle'),
+    closePanel: () => ipcRenderer.invoke('extensions:panel:close'),
+    onPanel: (cb) => subscribe<boolean>('extensions:panel', cb)
   }
 }
 

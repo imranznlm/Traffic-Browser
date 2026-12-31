@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { TabsSnapshot, TabState } from '@shared/types'
 import { isStartUrl } from '@shared/url'
-import { CloseIcon, GlobeIcon, IncognitoIcon, PlusIcon, StartIcon } from './Icons'
+import { CloseIcon, DownloadIcon, GlobeIcon, IncognitoIcon, PlusIcon, PuzzleIcon, StartIcon, StarIcon } from './Icons'
 
 interface Props {
   snapshot: TabsSnapshot
@@ -40,14 +40,50 @@ export function TabBar({ snapshot, onActivate, onClose, onNew }: Props) {
   )
 }
 
+function InternalPageIcon({ pageUrl }: { pageUrl: string }) {
+  const p = pageUrl.replace(/^traffic:\/\//i, '').replace(/\/.*$/, '').toLowerCase()
+  if (p === 'downloads') return <DownloadIcon />
+  if (p === 'extensions') return <PuzzleIcon />
+  if (p === 'bookmarks') return <StarIcon />
+  if (p === 'settings') return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="2" />
+      <path d="M8 1.8v1.1M8 13.1v1.1M14.2 8h-1.1M2.9 8H1.8M12.4 3.6l-.8.8M4.4 11.6l-.8.8M12.4 12.4l-.8-.8M4.4 4.4l-.8-.8" />
+    </svg>
+  )
+  if (p === 'history') return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="5.8" />
+      <path d="M8 4.6V8l2.2 1.3" />
+    </svg>
+  )
+  if (p === 'tabs') return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.2" y="2.8" width="7.2" height="6.2" rx="1.2" />
+      <path d="M5.2 6.2h7.2a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1-1.2 1.2H6.4a1.2 1.2 0 0 1-1.2-1.2V6.2z" />
+    </svg>
+  )
+  if (p === 'apps') return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1" />
+      <rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1" />
+      <rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1" />
+      <rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1" />
+    </svg>
+  )
+  return <GlobeIcon />
+}
+
 function Favicon({
   url,
   start,
-  isPrivate
+  isPrivate,
+  pageUrl
 }: {
   url: string | null
   start: boolean
   isPrivate: boolean
+  pageUrl: string
 }) {
   const [failed, setFailed] = useState(false)
   if (isPrivate) {
@@ -55,6 +91,7 @@ function Favicon({
     return <img src={url} alt="" draggable={false} onError={() => setFailed(true)} />
   }
   if (start) return <StartIcon />
+  if (pageUrl && pageUrl.startsWith('traffic://')) return <InternalPageIcon pageUrl={pageUrl} />
   if (!url || failed) return <GlobeIcon />
   return <img src={url} alt="" draggable={false} onError={() => setFailed(true)} />
 }
@@ -117,10 +154,11 @@ function TabItem({
       {continuesGroup && <span className="tab-group-dot" aria-hidden />}
       <span className="tab-favicon">
         <Favicon
-          key={tab.faviconUrl ?? (start ? 'start' : 'none') + (tab.isPrivate ? '-p' : '')}
+          key={tab.faviconUrl ?? (start ? 'start' : tab.url || 'none') + (tab.isPrivate ? '-p' : '')}
           url={tab.faviconUrl}
           start={start}
           isPrivate={tab.isPrivate}
+          pageUrl={tab.url}
         />
       </span>
       <span className="tab-title">{title}</span>

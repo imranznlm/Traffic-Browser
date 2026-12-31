@@ -7,13 +7,11 @@
     <style>
       :root {
         color-scheme: light;
-        --text: #1c1c1e;
-        --secondary: #636366;
+        --text: #1d1d1f;
+        --secondary: #6e6e73;
         --tertiary: #8e8e93;
-        --accent: #0a84ff;
-        --font:
-          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
-          system-ui, sans-serif;
+        --accent: #007aff;
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       }
 
       * {
@@ -29,26 +27,14 @@
       body {
         font-family: var(--font);
         color: var(--text);
-        background: #eef1f6;
+        background: #f5f5f7;
         display: flex;
         justify-content: center;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
       }
 
-      body::before {
-        content: '';
-        position: fixed;
-        inset: -20%;
-        z-index: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
-      }
+      body::before { content: none; }
 
       main {
         position: relative;
@@ -73,10 +59,8 @@
         align-items: center;
         justify-content: center;
         color: #fff;
-        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
-        box-shadow:
-          0 6px 16px rgba(10, 124, 255, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        background: rgba(0,122,255,0.1); color: #007aff;
+        box-shadow: none;
       }
 
       .page-icon svg {
@@ -107,7 +91,7 @@
         padding: 0 14px;
         border: none;
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.82);
+        background: #ffffff;
         color: var(--text);
         font: inherit;
         font-size: 12.5px;
@@ -165,7 +149,7 @@
         border: none;
         border-radius: 11px;
         outline: none;
-        background: rgba(255, 255, 255, 0.8);
+        background: #ffffff;
         box-shadow:
           inset 0 0 0 1px rgba(60, 60, 67, 0.09),
           0 1px 2px rgba(16, 24, 40, 0.04);
@@ -201,9 +185,9 @@
         padding: 14px 14px 12px;
         border-radius: 16px;
         text-align: left;
-        background: rgba(255, 255, 255, 0.78);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        backdrop-filter: blur(24px) saturate(1.4);
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         box-shadow:
           inset 0 0 0 1px rgba(255, 255, 255, 0.85),
           0 1px 2px rgba(16, 24, 40, 0.04),
@@ -233,7 +217,7 @@
       }
 
       .card.is-private {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 238, 255, 0.86) 100%);
+        background: #8e8e93;
       }
 
       .card.is-hibernated {
@@ -259,7 +243,7 @@
         color: #fff;
         font-size: 13px;
         font-weight: 700;
-        background: linear-gradient(160deg, #8d96a8, #5f697c);
+        background: #7a8496;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
       }
 
@@ -270,7 +254,7 @@
       }
 
       .favicon.is-private {
-        background: linear-gradient(160deg, #8b74e8, #5b43c4);
+        background: #6e56cf;
       }
 
       .card-title {
@@ -425,13 +409,10 @@
         padding: 54px 24px 58px;
         text-align: center;
         border-radius: 20px;
-        background: rgba(255, 255, 255, 0.72);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        backdrop-filter: blur(24px) saturate(1.4);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-          0 1px 2px rgba(16, 24, 40, 0.04),
-          0 10px 30px rgba(16, 24, 40, 0.06);
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none; border: 1px solid rgba(0,0,0,0.1);
       }
 
       .empty-title {
@@ -447,6 +428,69 @@
         line-height: 1.5;
         color: var(--secondary);
       }
+    
+      /* theme overrides */
+      html[data-theme='dark'], html[data-theme='midnight'] {
+        color-scheme: dark;
+        --text: #f2f2f7;
+        --secondary: #a8a8ae;
+        --tertiary: #7c7c84;
+        --accent: #0a84ff;
+        --bg: #1c1c1e;
+        --surface: #2c2c2e;
+        --border: rgba(255,255,255,0.12);
+      }
+      html[data-theme='midnight'] {
+        --bg: #141a28;
+        --surface: #1c2336;
+        --accent: #7aa2ff;
+        --border: rgba(140,165,255,0.16);
+      }
+      html[data-theme='sand'] {
+        --bg: #f3ecdf;
+        --surface: #fffdf9;
+        --text: #2b2118;
+        --secondary: #7a6a58;
+        --tertiary: #a39582;
+        --accent: #c2703d;
+        --border: rgba(120,90,50,0.15);
+      }
+      html[data-theme='dark'] body, html[data-theme='midnight'] body { background: var(--bg); color: var(--text); }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext { background: transparent; }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty { background: var(--surface); border-color: var(--border); }
+      html[data-theme='dark'] input, html[data-theme='midnight'] input,
+      html[data-theme='dark'] select, html[data-theme='midnight'] select,
+      html[data-theme='dark'] textarea, html[data-theme='midnight'] textarea {
+        background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border);
+      }
+      html[data-theme='dark'] .btn, html[data-theme='midnight'] .btn { background: rgba(255,255,255,0.08); color: var(--text); border-color: var(--border); }
+      html[data-theme='dark'] .btn:hover:not(:disabled), html[data-theme='midnight'] .btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+      html[data-theme='dark'] .btn.primary, html[data-theme='midnight'] .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext,
+      html[data-theme='dark'] .row, html[data-theme='midnight'] .row,
+      html[data-theme='dark'] .setting-row, html[data-theme='midnight'] .setting-row { border-color: var(--border); }
+      html[data-theme='dark'] .item:hover, html[data-theme='midnight'] .item:hover { background: rgba(255,255,255,0.04); }
+      html[data-theme='dark'] .file-icon, html[data-theme='midnight'] .file-icon,
+      html[data-theme='dark'] .empty-icon, html[data-theme='midnight'] .empty-icon,
+      html[data-theme='dark'] .ext-icon, html[data-theme='midnight'] .ext-icon { background: rgba(10,132,255,0.16); color: var(--accent); }
+      html[data-theme='dark'] .pill, html[data-theme='midnight'] .pill { background: rgba(255,255,255,0.08); color: var(--secondary); }
+      html[data-theme='dark'] .badge, html[data-theme='midnight'] .badge { background: rgba(255,255,255,0.08); color: var(--secondary); border-color: var(--border); }
+      html[data-theme='dark'] .msg, html[data-theme='midnight'] .msg { background: rgba(255,69,58,0.12); border-color: rgba(255,69,58,0.25); color: #ffb3ae; }
+      html[data-theme='dark'] .msg.ok, html[data-theme='midnight'] .msg.ok { background: rgba(48,209,88,0.12); border-color: rgba(48,209,88,0.25); color: #9be7b0; }
+      html[data-theme='dark'] .progress, html[data-theme='midnight'] .progress { background: rgba(255,255,255,0.1); }
+      html[data-theme='dark'] .subtitle, html[data-theme='midnight'] .subtitle,
+      html[data-theme='dark'] .hint, html[data-theme='midnight'] .hint,
+      html[data-theme='dark'] .note, html[data-theme='midnight'] .note,
+      html[data-theme='dark'] .item-meta, html[data-theme='midnight'] .item-meta,
+      html[data-theme='dark'] .ext-desc, html[data-theme='midnight'] .ext-desc { color: var(--secondary); }
+      html[data-theme='dark'] .page-head, html[data-theme='midnight'] .page-head { border-color: var(--border); }
     </style>
   </head>
   <body>
@@ -595,12 +639,12 @@
             img.addEventListener('error', () => {
               fav.textContent = ''
               fav.textContent = (tabTitle(tab).trim().charAt(0) || '?').toUpperCase()
-              fav.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+              fav.style.background = '' + colorFor(host) + '
             })
             fav.appendChild(img)
           } else {
             fav.textContent = (tabTitle(tab).trim().charAt(0) || '?').toUpperCase()
-            fav.style.background = 'linear-gradient(160deg, ' + colorFor(host) + ', ' + colorFor(host + 'x') + ')'
+            fav.style.background = '' + colorFor(host) + '
           }
           top.appendChild(fav)
           top.appendChild(el('div', 'card-title', tabTitle(tab)))
@@ -687,6 +731,19 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) refresh(true)
       })
+    </script>
+  
+    <script>
+      (function () {
+        const api = window.trafficInternal;
+        if (!api) return;
+        const resolve = (setting) => setting === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (['dark', 'midnight', 'sand'].includes(setting) ? setting : 'light');
+        const apply = (theme) => { document.documentElement.dataset.theme = ['dark', 'midnight', 'sand'].includes(theme) ? theme : 'light'; };
+        if (api.getData) api.getData().then((data) => apply(resolve(data && data.settings ? data.settings.theme : 'light'))).catch(() => {});
+        if (api.onThemeChange) api.onThemeChange((theme) => apply(theme));
+      })();
     </script>
   </body>
 </html>

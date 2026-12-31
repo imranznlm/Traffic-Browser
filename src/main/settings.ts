@@ -12,6 +12,8 @@ export interface Settings {
   restoreSession: boolean
   autoHibernate: boolean
   theme: ThemeName
+  /** Absolute path of the user's Start page background picture, if any. */
+  startBackground: string | null
 }
 
 const DEFAULTS: Settings = {
@@ -19,7 +21,8 @@ const DEFAULTS: Settings = {
   searchEngine: DEFAULT_SEARCH_ENGINE,
   restoreSession: true,
   autoHibernate: true,
-  theme: 'light'
+  theme: 'light',
+  startBackground: null
 }
 
 let cache: Settings | null = null

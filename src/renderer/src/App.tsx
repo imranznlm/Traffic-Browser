@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import type { BookmarkEntry, ExtensionAction, PrivacyState, TabsSnapshot, WindowState } from '@shared/types'
+import type { BookmarkEntry, ExtensionAction, PrivacyState, Rect, TabsSnapshot, WindowState } from '@shared/types'
 import { TrafficLights } from './components/TrafficLights'
 import { Omnibox } from './components/Omnibox'
 import { TabBar } from './components/TabBar'
@@ -13,6 +13,7 @@ import {
   MenuIcon,
   PuzzleIcon,
   ReloadIcon,
+  ShareIcon,
   StarFilledIcon,
   StarIcon,
   StopIcon
@@ -24,9 +25,13 @@ export default function App() {
   const [privacy, setPrivacy] = useState<PrivacyState>({ enabled: true, ready: false, totalBlocked: 0 })
   const [shieldOpen, setShieldOpen] = useState(false)
   const [downloadsActive, setDownloadsActive] = useState(false)
+  const [downloadsPanelOpen, setDownloadsPanelOpen] = useState(false)
+  const [extensionsPanelOpen, setExtensionsPanelOpen] = useState(false)
+  const [siteInfoOpen, setSiteInfoOpen] = useState(false)
   const [bookmarks, setBookmarks] = useState<BookmarkEntry[]>([])
   const [extensionActions, setExtensionActions] = useState<ExtensionAction[]>([])
   const [findOpen, setFindOpen] = useState(false)
+  const [focusOmnibox, setFocusOmnibox] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -37,6 +42,9 @@ export default function App() {
     const offDownloads = window.traffic.downloads.onState((state) => setDownloadsActive(state.active))
     const offBookmarks = window.traffic.bookmarks.onState(setBookmarks)
     const offExtensionActions = window.traffic.extensions.onActions(setExtensionActions)
+    const offDownloadsPanel = window.traffic.downloads.onPanel(setDownloadsPanelOpen)
+    const offExtensionsPanel = window.traffic.extensions.onPanel(setExtensionsPanelOpen)
+    const offSiteInfo = window.traffic.siteInfo.onPanel(setSiteInfoOpen)
     void window.traffic.tabs.getState().then(setSnapshot)
     void window.traffic.window.getState().then(setWinState)
     void window.traffic.privacy.getState().then(setPrivacy)
@@ -51,8 +59,41 @@ export default function App() {
       offDownloads()
       offBookmarks()
       offExtensionActions()
+      offDownloadsPanel()
+      offExtensionsPanel()
+      offSiteInfo()
     }
   }, [])
+
+  const toggleSiteInfo = useCallback((rect: Rect) => {
+    void window.traffic.siteInfo.togglePanel(rect)
+  }, [])
+
+  // Escape while the site information panel is open (even when focus stays in the chrome).
+  useEffect(() => {
+    if (!siteInfoOpen) return
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') void window.traffic.siteInfo.closePanel()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [siteInfoOpen])
+
+  // Clicking anywhere in the browser chrome dismisses any open popover.
+  const anyPopoverOpen = shieldOpen || downloadsPanelOpen || extensionsPanelOpen || siteInfoOpen
+  useEffect(() => {
+    if (!anyPopoverOpen) return
+    const onPointerDown = (event: PointerEvent): void => {
+      const target = event.target as HTMLElement | null
+      // The shield button toggles itself in its click handler; don't pre-close it here.
+      if (shieldOpen && !target?.closest('.shield-chip')) void window.traffic.shield.close()
+      if (downloadsPanelOpen) void window.traffic.downloads.closePanel()
+      if (extensionsPanelOpen) void window.traffic.extensions.closePanel()
+      if (siteInfoOpen) void window.traffic.siteInfo.closePanel()
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    return () => window.removeEventListener('pointerdown', onPointerDown, true)
+  }, [shieldOpen, downloadsPanelOpen, extensionsPanelOpen, siteInfoOpen, anyPopoverOpen])
 
   const toggleShield = useCallback(() => {
     void window.traffic.shield.toggle()
@@ -73,7 +114,10 @@ export default function App() {
   const isHttp = !!activeTab && /^https?:/i.test(activeTab.url)
   const isBookmarked = !!activeTab && bookmarks.some((entry) => entry.url === activeTab.url)
 
-  const createTab = useCallback(() => void window.traffic.tabs.create(), [])
+  const createTab = useCallback(() => {
+    setFocusOmnibox(true)
+    void window.traffic.tabs.create()
+  }, [])
   const closeTab = useCallback((id: string) => void window.traffic.tabs.close(id), [])
   const activateTab = useCallback((id: string) => void window.traffic.tabs.activate(id), [])
 
@@ -96,6 +140,8 @@ export default function App() {
         setFindOpen(false)
       } else if (name === 'toggle-bookmark') {
         toggleBookmark()
+      } else if (name === 'new-private-window') {
+        void window.traffic.window.newPrivate()
       }
     })
   }, [toggleBookmark])
@@ -113,10 +159,15 @@ export default function App() {
         setFindOpen(false)
       } else if (ctrl && !event.shiftKey && key === 't') {
         event.preventDefault()
+        setFocusOmnibox(true)
         void window.traffic.tabs.create()
       } else if (ctrl && event.shiftKey && key === 'p') {
         event.preventDefault()
+        setFocusOmnibox(true)
         void window.traffic.tabs.createPrivate()
+      } else if (ctrl && event.shiftKey && key === 'n') {
+        event.preventDefault()
+        void window.traffic.window.newPrivate()
       } else if (ctrl && event.shiftKey && key === 't') {
         event.preventDefault()
       } else if (ctrl && key === 'w') {
@@ -204,6 +255,7 @@ export default function App() {
         <div className="titlebar" onDoubleClick={handleDoubleClick}>
           <TrafficLights focused={winState.focused} maximized={winState.maximized} />
           <TabBar snapshot={snapshot} onActivate={activateTab} onClose={closeTab} onNew={createTab} />
+          <div className="titlebar-drag" aria-hidden="true" />
         </div>
 
         <div className="toolbar" onDoubleClick={handleDoubleClick}>
@@ -244,6 +296,8 @@ export default function App() {
 
           <Omnibox
             tab={activeTab}
+            siteInfoOpen={siteInfoOpen}
+            onSiteInfoClick={toggleSiteInfo} autoFocus={focusOmnibox} onAutoFocusDone={() => setFocusOmnibox(false)}
             actions={
               <>
                 {zoomed && activeTab && (
@@ -258,16 +312,30 @@ export default function App() {
                   </button>
                 )}
                 {isHttp && (
-                  <button
-                    type="button"
-                    className={`omni-star ${isBookmarked ? 'is-active' : ''}`}
-                    title={isBookmarked ? 'Remove bookmark (Ctrl+D)' : 'Bookmark this page (Ctrl+D)'}
-                    aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this page'}
-                    aria-pressed={isBookmarked}
-                    onClick={toggleBookmark}
-                  >
-                    {isBookmarked ? <StarFilledIcon /> : <StarIcon />}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="omni-star"
+                      title="Share"
+                      aria-label="Share"
+                      onClick={(event) => {
+                        const rect = event.currentTarget.getBoundingClientRect()
+                        void window.traffic.menu.showShare(Math.round(rect.right - 4), Math.round(rect.bottom + 4))
+                      }}
+                    >
+                      <ShareIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className={`omni-star ${isBookmarked ? 'is-active' : ''}`}
+                      title={isBookmarked ? 'Remove bookmark (Ctrl+D)' : 'Bookmark this page (Ctrl+D)'}
+                      aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this page'}
+                      aria-pressed={isBookmarked}
+                      onClick={toggleBookmark}
+                    >
+                      {isBookmarked ? <StarFilledIcon /> : <StarIcon />}
+                    </button>
+                  </>
                 )}
                 <ShieldButton tab={activeTab} state={privacy} open={shieldOpen} onToggle={toggleShield} />
               </>
@@ -289,19 +357,23 @@ export default function App() {
             ))}
             <button
               type="button"
-              className={`tool-btn ${downloadsActive ? 'has-dot' : ''}`}
+              className={`tool-btn ${downloadsActive ? 'has-dot' : ''} ${downloadsPanelOpen ? 'is-open' : ''}`}
               title="Downloads (Ctrl+J)"
               aria-label="Downloads"
-              onClick={() => void window.traffic.internal.open('downloads')}
+              aria-haspopup="dialog"
+              aria-expanded={downloadsPanelOpen}
+              onClick={() => void window.traffic.downloads.togglePanel()}
             >
               <DownloadIcon />
             </button>
             <button
               type="button"
-              className="tool-btn"
+              className={`tool-btn ${extensionsPanelOpen ? 'is-open' : ''}`}
               title="Extensions"
               aria-label="Extensions"
-              onClick={() => void window.traffic.internal.open('extensions')}
+              aria-haspopup="dialog"
+              aria-expanded={extensionsPanelOpen}
+              onClick={() => void window.traffic.extensions.togglePanel()}
             >
               <PuzzleIcon />
             </button>

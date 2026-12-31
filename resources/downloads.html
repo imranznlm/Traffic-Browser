@@ -7,310 +7,150 @@
     <style>
       :root {
         color-scheme: light;
-        --text: #1c1c1e;
-        --secondary: #636366;
+        --text: #1d1d1f;
+        --secondary: #6e6e73;
         --tertiary: #8e8e93;
-        --accent: #0a84ff;
-        --green: #34c759;
-        --red: #ff3b30;
-        --font:
-          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
-          system-ui, sans-serif;
+        --accent: #007aff;
+        --bg: #f5f5f7;
+        --surface: #ffffff;
+        --border: rgba(0, 0, 0, 0.1);
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        min-height: 100%;
-        margin: 0;
-      }
-
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; margin: 0; }
       body {
         font-family: var(--font);
         color: var(--text);
-        background: #eef1f6;
-        display: flex;
-        justify-content: center;
-        overflow-x: hidden;
+        background: var(--bg);
         -webkit-font-smoothing: antialiased;
       }
-
-      body::before {
-        content: '';
-        position: fixed;
-        inset: -20%;
-        z-index: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.34) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.3) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.22) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.26) 0%, transparent 70%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
-      }
-
-      main {
-        position: relative;
-        z-index: 1;
-        width: min(720px, calc(100% - 56px));
-        padding: 52px 0 72px;
-      }
-
+      main { width: min(820px, calc(100% - 48px)); margin: 0 auto; padding: 40px 0 64px; }
       .page-head {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 26px;
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+        margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
       }
-
-      .page-icon {
-        flex: none;
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
-        box-shadow:
-          0 6px 16px rgba(10, 124, 255, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      }
-
-      .page-icon svg {
-        width: 23px;
-        height: 23px;
-      }
-
-      .head-text {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: 26px;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-      }
-
-      .subtitle {
-        margin-top: 3px;
-        font-size: 13px;
-        color: var(--secondary);
-      }
-
+      .page-icon { display: none; }
+      h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+      .subtitle { margin-top: 4px; font-size: 13px; color: var(--secondary); }
       .btn {
-        height: 32px;
-        padding: 0 14px;
-        border: none;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.82);
-        color: var(--text);
-        font: inherit;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow:
-          inset 0 0 0 1px rgba(60, 60, 67, 0.1),
-          0 1px 2px rgba(16, 24, 40, 0.05);
-        transition:
-          background 0.12s ease,
-          transform 0.12s ease;
-        white-space: nowrap;
+        height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 7px;
+        background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 500;
+        cursor: pointer; white-space: nowrap;
       }
-
-      .btn:hover:not(:disabled) {
-        background: #ffffff;
-      }
-
-      .btn:active:not(:disabled) {
-        transform: scale(0.97);
-      }
-
-      .btn:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-
-      .btn.primary {
-        background: var(--accent);
-        color: #fff;
-        box-shadow: 0 1px 3px rgba(10, 132, 255, 0.35);
-      }
-
-      .btn.primary:hover:not(:disabled) {
-        background: #0077ed;
-      }
-
-      .btn.small {
-        height: 28px;
-        padding: 0 11px;
-        font-size: 12px;
-        border-radius: 8px;
-      }
-
+      .btn:hover:not(:disabled) { background: #f2f2f3; }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+      .btn.primary:hover:not(:disabled) { background: #0071eb; }
+      .btn.small { height: 26px; padding: 0 10px; font-size: 11.5px; }
       .list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
       }
-
       .item {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 13px 16px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.8);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        backdrop-filter: blur(24px) saturate(1.4);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-          0 1px 2px rgba(16, 24, 40, 0.04),
-          0 8px 24px rgba(16, 24, 40, 0.06);
+        display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+        border-bottom: 1px solid rgba(0,0,0,0.07);
       }
-
+      .item:last-child { border-bottom: none; }
+      .item:hover { background: #fafafa; }
       .file-icon {
-        flex: none;
-        width: 40px;
-        height: 40px;
-        border-radius: 11px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #4b7bd6;
-        background: linear-gradient(160deg, #eaf2ff 0%, #dbe8ff 100%);
-        box-shadow: inset 0 0 0 1px rgba(75, 123, 214, 0.14);
+        flex: none; width: 32px; height: 32px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+        color: var(--accent); background: rgba(0,122,255,0.08);
       }
-
-      .file-icon svg {
-        width: 21px;
-        height: 21px;
-      }
-
-      .item-body {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      .item-name {
-        font-size: 13.5px;
-        font-weight: 600;
-        letter-spacing: -0.005em;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-      }
-
-      .item-meta {
-        margin-top: 2px;
-        font-size: 12px;
-        color: var(--secondary);
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-      }
-
-      .item-meta.error {
-        color: #c9372c;
-      }
-
-      .progress {
-        margin-top: 8px;
-        height: 5px;
-        border-radius: 999px;
-        background: rgba(60, 60, 67, 0.1);
-        overflow: hidden;
-      }
-
-      .progress > span {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, #4da3ff, #0a84ff);
-        transition: width 0.25s ease;
-      }
-
-      .item-actions {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
+      .file-icon svg { width: 18px; height: 18px; }
+      .item-body { flex: 1 1 auto; min-width: 0; }
+      .item-name { font-size: 13px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .item-meta { margin-top: 2px; font-size: 11.5px; color: var(--secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .item-meta.error { color: #d70015; }
+      .progress { margin-top: 8px; height: 4px; border-radius: 999px; background: rgba(0,0,0,0.08); overflow: hidden; }
+      .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.2s ease; }
+      .item-actions { flex: none; display: flex; align-items: center; gap: 6px; }
       .empty {
-        padding: 54px 24px 58px;
-        text-align: center;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.72);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        backdrop-filter: blur(24px) saturate(1.4);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-          0 1px 2px rgba(16, 24, 40, 0.04),
-          0 10px 30px rgba(16, 24, 40, 0.06);
+        padding: 48px 24px; text-align: center; background: var(--surface);
+        border: 1px solid var(--border); border-radius: 10px;
       }
-
       .empty-icon {
-        width: 64px;
-        height: 64px;
-        margin: 0 auto 16px;
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #6b8fd6;
-        background: rgba(255, 255, 255, 0.9);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
-          0 8px 20px rgba(16, 24, 40, 0.08);
+        width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+        color: var(--accent); background: rgba(0,122,255,0.08);
       }
-
-      .empty-icon svg {
-        width: 30px;
-        height: 30px;
+      .empty-icon svg { width: 22px; height: 22px; }
+      .empty-title { font-size: 15px; font-weight: 600; }
+      .empty-text { margin: 6px auto 0; max-width: 360px; font-size: 12.5px; line-height: 1.5; color: var(--secondary); }
+    
+      /* theme overrides */
+      html[data-theme='dark'], html[data-theme='midnight'] {
+        color-scheme: dark;
+        --text: #f2f2f7;
+        --secondary: #a8a8ae;
+        --tertiary: #7c7c84;
+        --accent: #0a84ff;
+        --bg: #1c1c1e;
+        --surface: #2c2c2e;
+        --border: rgba(255,255,255,0.12);
       }
-
-      .empty-title {
-        font-size: 16px;
-        font-weight: 650;
-        letter-spacing: -0.01em;
+      html[data-theme='midnight'] {
+        --bg: #141a28;
+        --surface: #1c2336;
+        --accent: #7aa2ff;
+        --border: rgba(140,165,255,0.16);
       }
-
-      .empty-text {
-        margin: 6px auto 0;
-        max-width: 360px;
-        font-size: 13px;
-        line-height: 1.5;
-        color: var(--secondary);
+      html[data-theme='sand'] {
+        --bg: #f3ecdf;
+        --surface: #fffdf9;
+        --text: #2b2118;
+        --secondary: #7a6a58;
+        --tertiary: #a39582;
+        --accent: #c2703d;
+        --border: rgba(120,90,50,0.15);
       }
+      html[data-theme='dark'] body, html[data-theme='midnight'] body { background: var(--bg); color: var(--text); }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext { background: transparent; }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty { background: var(--surface); border-color: var(--border); }
+      html[data-theme='dark'] input, html[data-theme='midnight'] input,
+      html[data-theme='dark'] select, html[data-theme='midnight'] select,
+      html[data-theme='dark'] textarea, html[data-theme='midnight'] textarea {
+        background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border);
+      }
+      html[data-theme='dark'] .btn, html[data-theme='midnight'] .btn { background: rgba(255,255,255,0.08); color: var(--text); border-color: var(--border); }
+      html[data-theme='dark'] .btn:hover:not(:disabled), html[data-theme='midnight'] .btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+      html[data-theme='dark'] .btn.primary, html[data-theme='midnight'] .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext,
+      html[data-theme='dark'] .row, html[data-theme='midnight'] .row,
+      html[data-theme='dark'] .setting-row, html[data-theme='midnight'] .setting-row { border-color: var(--border); }
+      html[data-theme='dark'] .item:hover, html[data-theme='midnight'] .item:hover { background: rgba(255,255,255,0.04); }
+      html[data-theme='dark'] .file-icon, html[data-theme='midnight'] .file-icon,
+      html[data-theme='dark'] .empty-icon, html[data-theme='midnight'] .empty-icon,
+      html[data-theme='dark'] .ext-icon, html[data-theme='midnight'] .ext-icon { background: rgba(10,132,255,0.16); color: var(--accent); }
+      html[data-theme='dark'] .pill, html[data-theme='midnight'] .pill { background: rgba(255,255,255,0.08); color: var(--secondary); }
+      html[data-theme='dark'] .badge, html[data-theme='midnight'] .badge { background: rgba(255,255,255,0.08); color: var(--secondary); border-color: var(--border); }
+      html[data-theme='dark'] .msg, html[data-theme='midnight'] .msg { background: rgba(255,69,58,0.12); border-color: rgba(255,69,58,0.25); color: #ffb3ae; }
+      html[data-theme='dark'] .msg.ok, html[data-theme='midnight'] .msg.ok { background: rgba(48,209,88,0.12); border-color: rgba(48,209,88,0.25); color: #9be7b0; }
+      html[data-theme='dark'] .progress, html[data-theme='midnight'] .progress { background: rgba(255,255,255,0.1); }
+      html[data-theme='dark'] .subtitle, html[data-theme='midnight'] .subtitle,
+      html[data-theme='dark'] .hint, html[data-theme='midnight'] .hint,
+      html[data-theme='dark'] .note, html[data-theme='midnight'] .note,
+      html[data-theme='dark'] .item-meta, html[data-theme='midnight'] .item-meta,
+      html[data-theme='dark'] .ext-desc, html[data-theme='midnight'] .ext-desc { color: var(--secondary); }
+      html[data-theme='dark'] .page-head, html[data-theme='midnight'] .page-head { border-color: var(--border); }
     </style>
   </head>
   <body>
     <main>
       <header class="page-head">
-        <div class="page-icon" aria-hidden="true">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 2.2v7.6" />
-            <path d="M4.8 6.9 8 10.1l3.2-3.2" />
-            <path d="M2.7 12.2v.7c0 .5.4.9.9.9h8.8c.5 0 .9-.4.9-.9v-.7" />
-          </svg>
-        </div>
+        <div class="page-icon" aria-hidden="true"></div>
         <div class="head-text">
           <h1>Downloads</h1>
-          <div class="subtitle">Files are saved to your Downloads folder</div>
+          <div class="subtitle">Files you download appear here.</div>
         </div>
-        <button id="open-folder" class="btn" type="button">Open folder</button>
+        <button id="open-folder" class="btn" type="button">Open Downloads Folder</button>
       </header>
-
       <div id="content"></div>
     </main>
-
     <script>
       const api = window.trafficInternal
       const content = document.getElementById('content')
@@ -321,109 +161,72 @@
         const units = ['B', 'KB', 'MB', 'GB']
         let value = bytes
         let unit = 0
-        while (value >= 1024 && unit < units.length - 1) {
-          value /= 1024
-          unit += 1
-        }
+        while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1 }
         return (unit === 0 ? value.toFixed(0) : value.toFixed(value >= 10 ? 1 : 2)) + ' ' + units[unit]
       }
-
-      function hostOf(url) {
-        try {
-          return new URL(url).hostname.replace(/^www\./, '')
-        } catch {
-          return ''
-        }
-      }
-
-      function el(tag, className, text) {
-        const node = document.createElement(tag)
-        if (className) node.className = className
-        if (text !== undefined) node.textContent = text
-        return node
-      }
-
+      function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' } }
+      function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node }
       function fileIcon() {
         const wrap = el('div', 'file-icon')
-        wrap.innerHTML =
-          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M11.2 2.4H5.6c-.7 0-1.2.5-1.2 1.2v12.8c0 .7.5 1.2 1.2 1.2h8.8c.7 0 1.2-.5 1.2-1.2V6.8l-4.4-4.4z"/>' +
-          '<path d="M11.2 2.4v4.4h4.4"/><path d="M7.6 11.2h4.8M7.6 14h3.2"/></svg>'
+        wrap.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 2.4H5.6c-.7 0-1.2.5-1.2 1.2v12.8c0 .7.5 1.2 1.2 1.2h8.8c.7 0 1.2-.5 1.2-1.2V6.8l-4.4-4.4z"/><path d="M11.2 2.4v4.4h4.4"/><path d="M7.6 11.2h4.8M7.6 14h3.2"/></svg>'
         return wrap
       }
 
       function render(items) {
         content.textContent = ''
-
         if (!items.length) {
           const empty = el('div', 'empty')
           const icon = el('div', 'empty-icon')
-          icon.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17.5v1.2c0 .7.6 1.3 1.3 1.3h13.4c.7 0 1.3-.6 1.3-1.3v-1.2"/></svg>'
+          icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17.5v1.2c0 .7.6 1.3 1.3 1.3h13.4c.7 0 1.3-.6 1.3-1.3v-1.2"/></svg>'
           empty.appendChild(icon)
-          empty.appendChild(el('div', 'empty-title', 'No downloads yet'))
-          empty.appendChild(
-            el(
-              'div',
-              'empty-text',
-              'Files you download while browsing will appear here. Press Ctrl+J any time to open this list.'
-            )
-          )
+          empty.appendChild(el('div', 'empty-title', 'No downloads'))
+          empty.appendChild(el('div', 'empty-text', 'Files you download will appear here.'))
           content.appendChild(empty)
           return
         }
-
         const list = el('div', 'list')
         for (const item of items) {
           const row = el('div', 'item')
           row.appendChild(fileIcon())
-
           const body = el('div', 'item-body')
           body.appendChild(el('div', 'item-name', item.filename))
-
           let metaText
           let metaClass = 'item-meta'
           if (item.state === 'progressing') {
             const total = item.totalBytes > 0 ? ' of ' + formatBytes(item.totalBytes) : ''
-            metaText = 'Downloading… ' + formatBytes(item.receivedBytes) + total
+            metaText = formatBytes(item.receivedBytes) + total
           } else if (item.state === 'completed') {
-            metaText = formatBytes(item.receivedBytes) + ' · Completed' + (hostOf(item.url) ? ' · ' + hostOf(item.url) : '')
+            metaText = formatBytes(item.receivedBytes) + (hostOf(item.url) ? ' — ' + hostOf(item.url) : '')
           } else if (item.state === 'cancelled') {
             metaText = 'Cancelled'
             metaClass += ' error'
           } else {
-            metaText = 'Failed or interrupted'
+            metaText = 'Failed'
             metaClass += ' error'
           }
           body.appendChild(el('div', metaClass, metaText))
-
           if (item.state === 'progressing') {
             const bar = el('div', 'progress')
             const fill = el('span')
-            const pct =
-              item.totalBytes > 0 ? Math.min(100, Math.round((item.receivedBytes / item.totalBytes) * 100)) : 15
+            const pct = item.totalBytes > 0 ? Math.min(100, Math.round((item.receivedBytes / item.totalBytes) * 100)) : 15
             fill.style.width = pct + '%'
             bar.appendChild(fill)
             body.appendChild(bar)
           }
-
           row.appendChild(body)
-
           const actions = el('div', 'item-actions')
           if (item.state === 'completed') {
             const open = el('button', 'btn small primary', 'Open')
             open.addEventListener('click', () => api.openDownload(item.id))
-            const reveal = el('button', 'btn small', 'Show in folder')
+            const reveal = el('button', 'btn small', 'Show in Finder')
             reveal.addEventListener('click', () => api.showDownload(item.id))
-            actions.appendChild(open)
-            actions.appendChild(reveal)
+            actions.appendChild(open); actions.appendChild(reveal)
           } else if (item.state === 'progressing') {
             const cancel = el('button', 'btn small', 'Cancel')
             cancel.addEventListener('click', () => api.cancelDownload(item.id))
             actions.appendChild(cancel)
-          } else if (item.state !== 'completed') {
-            const reveal = el('button', 'btn small', 'Show in folder')
+          } else {
+            const reveal = el('button', 'btn small', 'Show in Folder')
             reveal.addEventListener('click', () => api.showDownload(item.id))
             actions.appendChild(reveal)
           }
@@ -437,21 +240,25 @@
         try {
           const items = await api.getDownloads()
           const json = JSON.stringify(items)
-          if (json !== lastJson) {
-            lastJson = json
-            render(items)
-          }
-        } catch {
-          // bridge unavailable; keep last view
-        }
+          if (json !== lastJson) { lastJson = json; render(items) }
+        } catch {}
       }
-
       document.getElementById('open-folder').addEventListener('click', () => api.openFolder('downloads'))
-
       refresh()
-      setInterval(() => {
-        if (!document.hidden) refresh()
-      }, 700)
+      setInterval(() => { if (!document.hidden) refresh() }, 700)
+    </script>
+  
+    <script>
+      (function () {
+        const api = window.trafficInternal;
+        if (!api) return;
+        const resolve = (setting) => setting === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (['dark', 'midnight', 'sand'].includes(setting) ? setting : 'light');
+        const apply = (theme) => { document.documentElement.dataset.theme = ['dark', 'midnight', 'sand'].includes(theme) ? theme : 'light'; };
+        if (api.getData) api.getData().then((data) => apply(resolve(data && data.settings ? data.settings.theme : 'light'))).catch(() => {});
+        if (api.onThemeChange) api.onThemeChange((theme) => apply(theme));
+      })();
     </script>
   </body>
 </html>

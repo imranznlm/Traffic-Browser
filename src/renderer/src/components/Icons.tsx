@@ -120,15 +120,15 @@ export function DownloadIcon(props: IconProps) {
 export function PuzzleIcon(props: IconProps) {
   return (
     <svg {...base} strokeWidth={1.5} {...props}>
-      <path d="M6.2 2.5a1.3 1.3 0 0 1 2.6 0v.9h2.1c.5 0 .9.4.9.9v2.1h.9a1.3 1.3 0 0 1 0 2.6h-.9v2.1c0 .5-.4.9-.9.9H8.8v.9a1.3 1.3 0 0 1-2.6 0v-.9H4.1c-.5 0-.9-.4-.9-.9V8.9h-.9a1.3 1.3 0 0 1 0-2.6h.9V4.3c0-.5.4-.9.9-.9h2.1v-.9z" />
+      <path d="M6.5 3.2c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V4h1.8c.5 0 .9.4.9.9v1.8h.8c.8 0 1.5.7 1.5 1.5s-.7 1.5-1.5 1.5h-.8v1.8c0 .5-.4.9-.9.9H9.5v-.8c0-.8-.7-1.5-1.5-1.5S6.5 11 6.5 11.8v.8H4.7c-.5 0-.9-.4-.9-.9V9.9H3c-.8 0-1.5-.7-1.5-1.5S2.2 6.9 3 6.9h.8V5.1c0-.5.4-.9.9-.9h1.8v-1z" />
     </svg>
   )
 }
 
 export function MenuIcon(props: IconProps) {
   return (
-    <svg {...base} strokeWidth={1.7} {...props}>
-      <path d="M2.6 4.4h10.8M2.6 8h10.8M2.6 11.6h10.8" />
+    <svg {...base} strokeWidth={1.6} {...props}>
+      <path d="M3 4.5h10M3 8h10M3 11.5h10" />
     </svg>
   )
 }
@@ -189,6 +189,16 @@ export function StartIcon(props: IconProps) {
       <circle cx="8" cy="8" r="6.6" fill="#2f7cf6" />
       <path d="M11 5 9 9 5 11l2-4z" fill="#ffffff" />
       <circle cx="8" cy="8" r="0.85" fill="#2f7cf6" />
+    </svg>
+  )
+}
+
+export function ShareIcon(props: IconProps) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M8 2.4v7.1" />
+      <path d="M5.4 4.8 8 2.2l2.6 2.6" />
+      <path d="M3.2 8.8v3.1c0 .7.6 1.3 1.3 1.3h7c.7 0 1.3-.6 1.3-1.3V8.8" />
     </svg>
   )
 }

@@ -5,14 +5,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Start Page</title>
     <style>
+      /* ============================================================
+         Base tokens (light theme)
+         ============================================================ */
+
       :root {
         color-scheme: light;
-        --text: #1c1c1e;
-        --secondary: #636366;
-        --tertiary: #8e8e93;
         --font:
           'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
           system-ui, sans-serif;
+        --text: #1c1c1e;
+        --secondary: #636366;
+        --tertiary: #8e8e93;
+        --accent: #0a84ff;
+        --clock: rgba(28, 28, 30, 0.9);
+        --label: #2c2c2e;
+        --page-bg: #edf1f8;
+        --hairline: rgba(60, 60, 67, 0.12);
+        --tile-glass: rgba(255, 255, 255, 0.84);
+        --tile-glass-border: rgba(255, 255, 255, 0.95);
+        --chip-text: #3a3a3c;
+        --chip-bg: rgba(255, 255, 255, 0.62);
+        --chip-hover: rgba(255, 255, 255, 0.92);
+        --chip-border: rgba(255, 255, 255, 0.85);
+        --search-bg: rgba(255, 255, 255, 0.82);
+        --search-border: rgba(60, 60, 67, 0.09);
+        --search-text: #1c1c1e;
+        --search-placeholder: #8e8e93;
+        --search-icon: #7c7c82;
+        --search-sep: rgba(60, 60, 67, 0.14);
+        --search-ring: rgba(10, 132, 255, 0.26);
+        --search-edge: rgba(10, 132, 255, 0.55);
+        --go-bg: #0a84ff;
+        --go-bg-hover: #0077ed;
+        --modal-bg: rgba(255, 255, 255, 0.96);
+        --modal-border: rgba(0, 0, 0, 0.1);
+        --input-bg: rgba(120, 120, 128, 0.12);
+        --input-border: rgba(60, 60, 67, 0.18);
+        --btn-accent: #0a84ff;
+        --danger: #d93025;
+        --page-mesh: none;
       }
 
       * {
@@ -25,78 +57,328 @@
         margin: 0;
       }
 
+      html {
+        background: var(--page-bg);
+      }
+
       body {
         position: relative;
+        min-height: 100vh;
         font-family: var(--font);
         color: var(--text);
-        background: #eef1f6;
+        background: var(--page-bg);
         display: flex;
         justify-content: center;
         overflow-x: hidden;
         overflow-y: auto;
         -webkit-font-smoothing: antialiased;
+        animation: page-in 0.35s ease both;
+      }
+
+      ::selection {
+        background: rgba(10, 132, 255, 0.24);
       }
 
       /* Soft pastel mesh behind everything */
       body::before {
         content: '';
         position: fixed;
-        inset: -20%;
+        inset: 0;
         z-index: 0;
         pointer-events: none;
-        background:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.42) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.38) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.3) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.34) 0%, transparent 70%),
-          radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.55) 0%, transparent 75%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
-        filter: saturate(1.05);
+        background: var(--page-mesh);
+      }
+
+      @keyframes page-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes mesh-drift {
+        from {
+          transform: translate3d(-1.2%, -0.8%, 0) scale(1.02);
+        }
+        to {
+          transform: translate3d(1.2%, 0.8%, 0) scale(1.05);
+        }
       }
 
       main {
         position: relative;
         z-index: 1;
-        width: min(780px, calc(100% - 72px));
-        padding: 84px 0 72px;
+        width: min(840px, calc(100% - 64px));
+        padding: clamp(64px, 12vh, 116px) 0 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
       }
 
+      /* ============================================================
+         Hero: clock, date, search
+         ============================================================ */
+
       .hero {
-        margin: 0 0 40px 4px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        animation: rise 0.55s cubic-bezier(0.2, 0.85, 0.25, 1) both;
       }
 
       .clock {
-        font-size: 54px;
-        font-weight: 600;
-        letter-spacing: -0.035em;
-        line-height: 1;
-        color: rgba(28, 28, 30, 0.86);
+        font-size: clamp(60px, 8.4vw, 92px);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        color: var(--clock);
         font-variant-numeric: tabular-nums;
       }
 
       .date {
-        margin-top: 8px;
-        font-size: 14px;
+        margin-top: 12px;
+        font-size: 15px;
         font-weight: 500;
-        letter-spacing: -0.005em;
+        letter-spacing: 0.01em;
         color: var(--secondary);
       }
 
-      h1 {
-        margin: 0 0 18px 4px;
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ---------- Search bar ---------- */
+
+      .search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: min(640px, 100%);
+        height: 56px;
+        margin-top: 34px;
+        padding: 0 10px 0 20px;
+        border-radius: 999px;
+        background: var(--search-bg);
+        -webkit-backdrop-filter: blur(26px) saturate(1.6);
+        backdrop-filter: blur(26px) saturate(1.6);
+        box-shadow:
+          inset 0 0 0 1px var(--search-border),
+          0 0 0 0 transparent;
+        transition:
+          box-shadow 0.18s ease,
+          background 0.18s ease;
+      }
+
+      .search:hover {
+        background: color-mix(in srgb, var(--search-bg) 88%, #ffffff);
+      }
+
+      .search:focus-within {
+        box-shadow:
+          inset 0 0 0 1px var(--search-edge),
+          0 0 0 4px var(--search-ring);
+      }
+
+      .search-icon {
+        flex: none;
+        display: inline-flex;
+        color: var(--search-icon);
+        margin-right: 12px;
+      }
+
+      .search-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 450;
+        letter-spacing: -0.004em;
+        color: var(--search-text);
+        user-select: text;
+        cursor: text;
+      }
+
+      .search-input::placeholder {
+        color: var(--search-placeholder);
+      }
+
+      .search-sep {
+        flex: none;
+        width: 1px;
+        height: 24px;
+        margin: 0 4px 0 10px;
+        background: var(--search-sep);
+      }
+
+      .engine-wrap {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      .engine-select {
+        appearance: none;
+        -webkit-appearance: none;
+        height: 38px;
+        padding: 0 28px 0 12px;
+        border: none;
+        border-radius: 999px;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
         font-size: 13px;
-        font-weight: 650;
+        font-weight: 600;
         letter-spacing: -0.005em;
+        color: var(--search-text);
+        cursor: default;
+        transition: background 0.14s ease;
+      }
+
+      .engine-select:hover {
+        background: rgba(120, 120, 128, 0.12);
+      }
+
+      .engine-select:focus-visible {
+        box-shadow: 0 0 0 3px var(--search-ring);
+      }
+
+      /* Explicit option colors: the native dropdown popup does not inherit the
+         translucent glass colors, and can otherwise render white-on-white. */
+      .engine-select option {
+        background-color: #ffffff;
+        color: #1c1c1e;
+      }
+
+      html[data-theme='dark'] .engine-select option,
+      html[data-theme='midnight'] .engine-select option {
+        background-color: #1f2129;
+        color: #f2f2f7;
+      }
+
+      html[data-theme='sand'] .engine-select option {
+        background-color: #fffdf9;
+        color: #2b2118;
+      }
+
+      .engine-chevron {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        transform: translateY(-50%);
+        color: var(--search-icon);
+        pointer-events: none;
+      }
+
+      .search-go {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        margin-left: 8px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--go-bg);
+        color: #ffffff;
+        cursor: default;
+        transition:
+          background 0.14s ease,
+          transform 0.12s ease;
+      }
+
+      .search-go:hover {
+        background: var(--go-bg-hover);
+      }
+
+      .search-go:active {
+        transform: scale(0.94);
+      }
+
+      .search-go:focus-visible {
+        outline: 3px solid var(--search-ring);
+        outline-offset: 2px;
+      }
+
+      .search-go svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* ============================================================
+         Favorites
+         ============================================================ */
+
+      .favorites {
+        width: 100%;
+        margin-top: 52px;
+        animation: rise 0.55s cubic-bezier(0.2, 0.85, 0.25, 1) 0.08s both;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 4px 18px;
+      }
+
+      .section-head h1 {
+        margin: 0;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
         color: var(--secondary);
+        white-space: nowrap;
+      }
+
+      .section-line {
+        flex: 1 1 auto;
+        height: 1px;
+        background: var(--hairline);
       }
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
-        gap: 26px 10px;
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 24px 10px;
+      }
+
+      .fav-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
       }
 
       .fav {
+        width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -108,23 +390,23 @@
 
       .fav .tile {
         position: relative;
-        width: 72px;
-        height: 72px;
-        border-radius: 20px;
+        width: 76px;
+        height: 76px;
+        border-radius: 22px;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background: var(--tile-bg, linear-gradient(160deg, #9a9aa2 0%, #7c7c85 100%));
+        background: var(--tile-bg, #8e8e93);
         color: #fff;
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 600;
         letter-spacing: -0.02em;
         box-shadow:
           inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
           inset 0 1px 0 rgba(255, 255, 255, 0.28),
           0 1px 2px rgba(16, 24, 40, 0.06),
-          0 10px 24px rgba(16, 24, 40, 0.1);
+          0 8px 20px rgba(16, 24, 40, 0.1);
         transition:
           transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1),
           box-shadow 0.18s ease;
@@ -136,18 +418,18 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%);
+        background: none;
         pointer-events: none;
       }
 
       .fav:hover .tile,
       .fav:focus-visible .tile {
-        transform: translateY(-2px) scale(1.04);
+        transform: translateY(-3px) scale(1.035);
         box-shadow:
           inset 0 0 0 0.5px rgba(255, 255, 255, 0.4),
           inset 0 1px 0 rgba(255, 255, 255, 0.3),
           0 2px 4px rgba(16, 24, 40, 0.08),
-          0 16px 34px rgba(16, 24, 40, 0.16);
+          0 14px 30px rgba(16, 24, 40, 0.16);
       }
 
       .fav:focus-visible .tile {
@@ -157,21 +439,21 @@
 
       .fav img {
         display: none;
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         object-fit: contain;
         position: relative;
         z-index: 1;
       }
 
       .fav .tile.has-icon {
-        background: rgba(255, 255, 255, 0.82);
+        background: var(--tile-glass);
         -webkit-backdrop-filter: blur(22px) saturate(1.5);
         backdrop-filter: blur(22px) saturate(1.5);
         box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+          inset 0 0 0 1px var(--tile-glass-border),
           0 1px 2px rgba(16, 24, 40, 0.05),
-          0 10px 24px rgba(16, 24, 40, 0.09);
+          0 8px 20px rgba(16, 24, 40, 0.09);
       }
 
       .fav .tile.has-icon::after {
@@ -192,132 +474,352 @@
         white-space: nowrap;
         text-overflow: ellipsis;
         font-size: 12.5px;
-        font-weight: 500;
+        font-weight: 550;
         letter-spacing: -0.003em;
-        color: #2c2c2e;
+        color: var(--label);
       }
+
+      /* Remove favorite button */
+      .fav-del {
+        position: absolute;
+        top: -7px;
+        right: calc(50% - 52px);
+        z-index: 2;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 1.5px solid rgba(255, 255, 255, 0.92);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(28, 28, 30, 0.78);
+        color: #fff;
+        cursor: default;
+        opacity: 0;
+        transform: scale(0.85);
+        transition:
+          opacity 0.12s ease,
+          transform 0.12s ease,
+          background 0.12s ease;
+      }
+
+      .fav-del svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      .fav-wrap:hover .fav-del,
+      .fav-wrap:focus-within .fav-del {
+        opacity: 1;
+        transform: none;
+      }
+
+      .fav-del:hover,
+      .fav-del:focus-visible {
+        background: rgba(217, 48, 37, 0.95);
+        outline: none;
+      }
+
+      /* Add favorite tile */
+      button.fav.add-fav {
+        border: none;
+        padding: 0;
+        background: transparent;
+        font-family: inherit;
+        cursor: default;
+      }
+
+      .fav.add-fav .tile.add-tile {
+        background: rgba(255, 255, 255, 0.4);
+        border: 1.5px dashed rgba(60, 60, 67, 0.32);
+        color: #48484a;
+        -webkit-backdrop-filter: blur(18px) saturate(1.4);
+        backdrop-filter: blur(18px) saturate(1.4);
+        box-shadow: none;
+      }
+
+      .fav.add-fav .tile.add-tile::after {
+        display: none;
+      }
+
+      .fav.add-fav .tile.add-tile svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .fav.add-fav:hover .tile.add-tile {
+        transform: translateY(-3px) scale(1.035);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: none;
+      }
+
+      /* ============================================================
+         Quick links
+         ============================================================ */
 
       .quick {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 8px;
-        margin: 46px 0 0 4px;
+        margin: 44px 0 0;
+        animation: rise 0.55s cubic-bezier(0.2, 0.85, 0.25, 1) 0.16s both;
       }
 
       .quick a {
         display: inline-flex;
         align-items: center;
-        height: 30px;
-        padding: 0 13px;
+        height: 32px;
+        padding: 0 14px;
         border-radius: 999px;
         text-decoration: none;
         font-size: 12.5px;
         font-weight: 550;
-        color: #3a3a3c;
-        background: rgba(255, 255, 255, 0.62);
+        color: var(--chip-text);
+        background: var(--chip-bg);
         -webkit-backdrop-filter: blur(18px) saturate(1.4);
         backdrop-filter: blur(18px) saturate(1.4);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.8),
-          0 1px 2px rgba(16, 24, 40, 0.05),
-          0 4px 12px rgba(16, 24, 40, 0.05);
+        box-shadow: inset 0 0 0 1px var(--chip-border);
         transition:
           background 0.15s ease,
           transform 0.15s ease;
       }
 
       .quick a:hover {
-        background: rgba(255, 255, 255, 0.9);
+        background: var(--chip-hover);
         transform: translateY(-1px);
       }
 
-      /* ---------- Themes (set on <html data-theme="...">) ---------- */
+      /* ============================================================
+         Page actions (background picture)
+         ============================================================ */
 
-      :root {
-        --clock: rgba(28, 28, 30, 0.86);
-        --label: #2c2c2e;
-        --chip-text: #3a3a3c;
-        --chip-bg: rgba(255, 255, 255, 0.62);
-        --chip-hover: rgba(255, 255, 255, 0.9);
-        --chip-border: rgba(255, 255, 255, 0.8);
-        --tile-glass: rgba(255, 255, 255, 0.82);
-        --tile-glass-border: rgba(255, 255, 255, 0.9);
-        --page-bg: #eef1f6;
+      .page-actions {
+        position: fixed;
+        top: 18px;
+        right: 22px;
+        z-index: 5;
+        display: flex;
+        gap: 8px;
       }
 
-      body {
-        background: var(--page-bg);
-      }
-
-      body::before {
-        background: var(--page-mesh);
-      }
-
-      .clock {
-        color: var(--clock);
-      }
-
-      .fav .label {
-        color: var(--label);
-      }
-
-      .fav .tile.has-icon {
-        background: var(--tile-glass);
-        box-shadow:
-          inset 0 0 0 1px var(--tile-glass-border),
-          0 1px 2px rgba(16, 24, 40, 0.05),
-          0 10px 24px rgba(16, 24, 40, 0.09);
-      }
-
-      .quick a {
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 550;
         color: var(--chip-text);
         background: var(--chip-bg);
-        box-shadow:
-          inset 0 0 0 1px var(--chip-border),
-          0 1px 2px rgba(16, 24, 40, 0.05),
-          0 4px 12px rgba(16, 24, 40, 0.05);
+        -webkit-backdrop-filter: blur(18px) saturate(1.4);
+        backdrop-filter: blur(18px) saturate(1.4);
+        box-shadow: inset 0 0 0 1px var(--chip-border);
+        cursor: default;
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease;
       }
 
-      .quick a:hover {
+      .pill-btn:hover {
+        background: var(--chip-hover);
+        transform: translateY(-1px);
+      }
+
+      .pill-btn:focus-visible {
+        outline: 3px solid var(--accent, rgba(10, 132, 255, 0.5));
+        outline-offset: 2px;
+      }
+
+      .pill-btn[hidden] {
+        display: none;
+      }
+
+      .pill-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* ============================================================
+         Add favorite dialog
+         ============================================================ */
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(10, 14, 24, 0.4);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
+
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .modal {
+        width: min(390px, 100%);
+        padding: 24px 24px 20px;
+        border-radius: 22px;
+        background: var(--modal-bg);
+        color: var(--text);
+        box-shadow: 0 0 0 0.5px var(--modal-border);
+        -webkit-backdrop-filter: blur(30px) saturate(180%);
+        backdrop-filter: blur(30px) saturate(180%);
+        animation: pop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+      }
+
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.96) translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .modal h2 {
+        margin: 0 0 16px;
+        font-size: 18px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+        color: var(--text);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 13px;
+      }
+
+      .field span {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--secondary);
+      }
+
+      .field input {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--input-border);
+        border-radius: 12px;
+        outline: none;
+        background: var(--input-bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        user-select: text;
+        cursor: text;
+        transition:
+          border-color 0.14s ease,
+          box-shadow 0.14s ease;
+      }
+
+      .field input:focus {
+        border-color: var(--btn-accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-accent) 22%, transparent);
+      }
+
+      .field input::placeholder {
+        color: var(--tertiary);
+      }
+
+      .modal-error {
+        margin: -3px 0 12px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--danger);
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .modal-btn {
+        height: 34px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: default;
+        transition:
+          background 0.12s ease,
+          filter 0.12s ease;
+      }
+
+      .modal-btn.ghost {
+        background: var(--input-bg);
+        color: var(--text);
+      }
+
+      .modal-btn.ghost:hover {
         background: var(--chip-hover);
       }
 
-      .fav:focus-visible .tile {
-        outline-color: var(--accent, rgba(10, 132, 255, 0.5));
+      .modal-btn.primary {
+        background: var(--btn-accent);
+        color: #ffffff;
       }
 
-      :root {
-        --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.42) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.38) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.3) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.34) 0%, transparent 70%),
-          radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.55) 0%, transparent 75%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+      .modal-btn.primary:hover {
+        filter: brightness(1.08);
       }
+
+      /* ============================================================
+         Themes (set on <html data-theme="...">)
+         ============================================================ */
 
       html[data-theme='dark'] {
         color-scheme: dark;
         --text: #f2f2f7;
         --secondary: #a6a6ae;
         --tertiary: #7c7c84;
-        --accent: rgba(10, 132, 255, 0.75);
-        --clock: rgba(242, 242, 247, 0.92);
+        --accent: rgba(10, 132, 255, 0.8);
+        --clock: rgba(242, 242, 247, 0.94);
         --label: #e5e5ea;
+        --page-bg: #101217;
+        --hairline: rgba(255, 255, 255, 0.1);
+        --tile-glass: rgba(255, 255, 255, 0.9);
+        --tile-glass-border: rgba(255, 255, 255, 0.5);
         --chip-text: #e5e5ea;
         --chip-bg: rgba(255, 255, 255, 0.07);
         --chip-hover: rgba(255, 255, 255, 0.13);
         --chip-border: rgba(255, 255, 255, 0.1);
-        --tile-glass: rgba(255, 255, 255, 0.9);
-        --tile-glass-border: rgba(255, 255, 255, 0.5);
-        --page-bg: #14161b;
-        --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(46, 104, 255, 0.24) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(140, 92, 255, 0.2) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 90, 160, 0.12) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(30, 190, 150, 0.14) 0%, transparent 70%),
-          radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.04) 0%, transparent 75%),
-          linear-gradient(180deg, #171a21 0%, #101217 100%);
+        --search-bg: rgba(28, 30, 38, 0.8);
+        --search-border: rgba(255, 255, 255, 0.1);
+        --search-text: #f2f2f7;
+        --search-placeholder: #8a8a92;
+        --search-icon: #a0a0a8;
+        --search-sep: rgba(255, 255, 255, 0.14);
+        --search-ring: rgba(10, 132, 255, 0.35);
+        --search-edge: rgba(10, 132, 255, 0.75);
+        --go-bg: #0a84ff;
+        --go-bg-hover: #369cff;
+        --modal-bg: rgba(36, 36, 42, 0.97);
+        --modal-border: rgba(255, 255, 255, 0.12);
+        --input-bg: rgba(255, 255, 255, 0.08);
+        --input-border: rgba(255, 255, 255, 0.16);
+        --btn-accent: #0a84ff;
+        --danger: #ff6b60;
+        --page-mesh: none;
       }
 
       html[data-theme='midnight'] {
@@ -326,56 +828,245 @@
         --secondary: #9aa6c4;
         --tertiary: #7480a0;
         --accent: rgba(122, 162, 255, 0.85);
-        --clock: rgba(238, 241, 255, 0.94);
+        --clock: rgba(238, 241, 255, 0.95);
         --label: #dfe5f7;
+        --page-bg: #080c18;
+        --hairline: rgba(140, 165, 255, 0.16);
+        --tile-glass: rgba(255, 255, 255, 0.9);
+        --tile-glass-border: rgba(160, 180, 255, 0.45);
         --chip-text: #dfe5f7;
         --chip-bg: rgba(140, 165, 255, 0.1);
         --chip-hover: rgba(140, 165, 255, 0.18);
         --chip-border: rgba(140, 165, 255, 0.18);
-        --tile-glass: rgba(255, 255, 255, 0.9);
-        --tile-glass-border: rgba(160, 180, 255, 0.45);
-        --page-bg: #0b1020;
-        --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(64, 110, 255, 0.3) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(120, 80, 255, 0.24) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(0, 180, 220, 0.14) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(80, 60, 200, 0.2) 0%, transparent 70%),
-          radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.035) 0%, transparent 75%),
-          linear-gradient(180deg, #0f1528 0%, #080c18 100%);
+        --search-bg: rgba(16, 24, 44, 0.82);
+        --search-border: rgba(140, 165, 255, 0.16);
+        --search-text: #eef1ff;
+        --search-placeholder: #7a86a6;
+        --search-icon: #93a0c4;
+        --search-sep: rgba(140, 165, 255, 0.2);
+        --search-ring: rgba(122, 162, 255, 0.32);
+        --search-edge: rgba(122, 162, 255, 0.72);
+        --go-bg: #4f7df0;
+        --go-bg-hover: #6a92f5;
+        --modal-bg: rgba(18, 24, 40, 0.97);
+        --modal-border: rgba(140, 165, 255, 0.2);
+        --input-bg: rgba(255, 255, 255, 0.07);
+        --input-border: rgba(140, 165, 255, 0.2);
+        --btn-accent: #5b8def;
+        --danger: #ff7b70;
+        --page-mesh: none;
       }
 
       html[data-theme='sand'] {
         --text: #2b2118;
         --secondary: #7a6a58;
         --tertiary: #a39582;
-        --accent: rgba(194, 112, 61, 0.6);
-        --clock: rgba(43, 33, 24, 0.88);
+        --accent: rgba(194, 112, 61, 0.65);
+        --clock: rgba(43, 33, 24, 0.9);
         --label: #3a2d20;
-        --chip-text: #4a3b2c;
-        --chip-bg: rgba(255, 252, 247, 0.68);
-        --chip-hover: rgba(255, 252, 247, 0.94);
-        --chip-border: rgba(255, 255, 255, 0.9);
+        --page-bg: #f4ecdf;
+        --hairline: rgba(120, 90, 50, 0.14);
         --tile-glass: rgba(255, 253, 249, 0.88);
         --tile-glass-border: rgba(255, 255, 255, 0.95);
-        --page-bg: #f5eee3;
-        --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(255, 190, 120, 0.36) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(240, 160, 120, 0.26) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 210, 150, 0.28) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(200, 220, 180, 0.3) 0%, transparent 70%),
-          radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.5) 0%, transparent 75%),
-          linear-gradient(180deg, #faf5ee 0%, #f1e8db 100%);
+        --chip-text: #4a3b2c;
+        --chip-bg: rgba(255, 252, 247, 0.68);
+        --chip-hover: rgba(255, 252, 247, 0.95);
+        --chip-border: rgba(255, 255, 255, 0.9);
+        --search-bg: rgba(255, 253, 249, 0.86);
+        --search-border: rgba(120, 90, 50, 0.13);
+        --search-text: #2b2118;
+        --search-placeholder: #a39582;
+        --search-icon: #8c7c69;
+        --search-sep: rgba(120, 90, 50, 0.18);
+        --search-ring: rgba(194, 112, 61, 0.24);
+        --search-edge: rgba(194, 112, 61, 0.6);
+        --go-bg: #c2703d;
+        --go-bg-hover: #ad6031;
+        --modal-bg: rgba(255, 252, 247, 0.97);
+        --modal-border: rgba(120, 90, 50, 0.18);
+        --input-bg: rgba(120, 90, 50, 0.1);
+        --input-border: rgba(120, 90, 50, 0.22);
+        --btn-accent: #c2703d;
+        --danger: #c0392b;
+        --page-mesh: none;
+      }
+
+      /* ============================================================
+         Picture background overrides
+         ============================================================ */
+
+      body.has-bg::before {
+        inset: 0;
+        filter: none;
+        animation: none;
+        background: var(--bg-image) center / cover no-repeat;
+      }
+
+      body.has-bg {
+        --text: #ffffff;
+        --secondary: rgba(255, 255, 255, 0.88);
+        --tertiary: rgba(255, 255, 255, 0.72);
+        --clock: rgba(255, 255, 255, 0.97);
+        --label: #ffffff;
+        --hairline: rgba(255, 255, 255, 0.26);
+        --chip-text: #ffffff;
+        --chip-bg: rgba(10, 14, 24, 0.34);
+        --chip-hover: rgba(10, 14, 24, 0.52);
+        --chip-border: rgba(255, 255, 255, 0.24);
+        --tile-glass: rgba(255, 255, 255, 0.9);
+        --tile-glass-border: rgba(255, 255, 255, 0.95);
+        --search-bg: rgba(16, 20, 30, 0.4);
+        --search-border: rgba(255, 255, 255, 0.24);
+        --search-text: #ffffff;
+        --search-placeholder: rgba(255, 255, 255, 0.68);
+        --search-icon: rgba(255, 255, 255, 0.8);
+        --search-sep: rgba(255, 255, 255, 0.24);
+        --search-ring: rgba(255, 255, 255, 0.2);
+        --search-edge: rgba(255, 255, 255, 0.55);
+        --go-bg: rgba(255, 255, 255, 0.94);
+        --go-bg-hover: #ffffff;
+      }
+
+      body.has-bg .clock,
+      body.has-bg .date,
+      body.has-bg .section-head h1,
+      body.has-bg .fav .label {
+        text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5);
+      }
+
+      body.has-bg .search-go {
+        color: #1c1c1e;
+      }
+
+      body.has-bg .engine-select:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      body.has-bg .fav.add-fav .tile.add-tile {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.62);
+        color: #ffffff;
+      }
+
+      body.has-bg .fav.add-fav:hover .tile.add-tile {
+        background: rgba(255, 255, 255, 0.32);
+      }
+
+      /* ============================================================
+         Responsive / reduced motion
+         ============================================================ */
+
+      @media (max-width: 560px) {
+        main {
+          width: calc(100% - 36px);
+          padding-top: 76px;
+        }
+
+        .search {
+          height: 52px;
+          padding-left: 16px;
+        }
+
+        .search-input {
+          font-size: 14px;
+        }
+
+        .engine-select {
+          padding: 0 24px 0 8px;
+          font-size: 12.5px;
+        }
+
+        .page-actions {
+          top: 12px;
+          right: 12px;
+        }
+
+        .pill-btn span {
+          display: none;
+        }
+
+        .pill-btn {
+          width: 34px;
+          padding: 0;
+          justify-content: center;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body,
+        body::before,
+        .hero,
+        .favorites,
+        .quick,
+        .modal {
+          animation: none !important;
+        }
       }
     </style>
   </head>
   <body>
+    <div class="page-actions">
+      <button type="button" class="pill-btn" id="bg-add-btn" title="Choose a background picture">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="12" height="10" rx="2" />
+          <circle cx="6" cy="6.6" r="1" />
+          <path d="M2.6 11.4 6 8.3l2.3 2.1 1.9-1.6 3.2 2.6" />
+        </svg>
+        <span id="bg-add-label">Add background</span>
+      </button>
+      <button type="button" class="pill-btn" id="bg-remove-btn" title="Remove background picture" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
+        <span>Remove background</span>
+      </button>
+    </div>
+
     <main>
-      <div class="hero">
+      <section class="hero">
         <div class="clock" id="clock"></div>
         <div class="date" id="date"></div>
-      </div>
-      <h1>Favorites</h1>
-      <div class="grid" id="grid"></div>
+
+        <form class="search" id="search-form" role="search">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.6" />
+              <path d="m10.5 10.5 3.2 3.2" />
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="text"
+            placeholder="Search the web"
+            aria-label="Search"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="search-sep" aria-hidden="true"></span>
+          <label class="engine-wrap" title="Search engine">
+            <select id="engine-select" class="engine-select" aria-label="Search engine"></select>
+            <svg class="engine-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6.2 8 10l4-3.8" />
+            </svg>
+          </label>
+          <button type="submit" class="search-go" aria-label="Search" title="Search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8h9.5" />
+              <path d="M8.6 4l4 4-4 4" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="favorites" aria-labelledby="fav-heading">
+        <div class="section-head">
+          <h1 id="fav-heading">Favorites</h1>
+          <span class="section-line" aria-hidden="true"></span>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+
       <nav class="quick" aria-label="Browser pages">
         <a href="traffic://settings/">Settings</a>
         <a href="traffic://history/">History</a>
@@ -386,7 +1077,31 @@
         <a href="traffic://extensions/">Extensions</a>
       </nav>
     </main>
+
+    <div class="modal-backdrop" id="fav-modal" hidden>
+      <form class="modal" id="fav-form" role="dialog" aria-modal="true" aria-labelledby="fav-modal-title">
+        <h2 id="fav-modal-title">Add favorite</h2>
+        <label class="field">
+          <span>Name</span>
+          <input id="fav-name" type="text" maxlength="60" placeholder="Optional" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>Website</span>
+          <input id="fav-url" type="text" maxlength="2048" placeholder="example.com" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="modal-error" id="fav-error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn ghost" id="fav-cancel">Cancel</button>
+          <button type="submit" class="modal-btn primary">Add favorite</button>
+        </div>
+      </form>
+    </div>
+
     <script>
+      const api = window.trafficInternal
+
+      /* ---------- Clock & date ---------- */
+
       const clockEl = document.getElementById('clock')
       const dateEl = document.getElementById('date')
 
@@ -402,57 +1117,303 @@
       renderClock()
       setInterval(renderClock, 15000)
 
-      const favorites = [
-        { name: 'Google', url: 'https://www.google.com', domain: 'google.com', letter: 'G', bg: 'linear-gradient(160deg, #5a9bff, #1a73e8)' },
-        { name: 'YouTube', url: 'https://www.youtube.com', domain: 'youtube.com', letter: 'Y', bg: 'linear-gradient(160deg, #ff4d5e, #e01e37)' },
-        { name: 'Gmail', url: 'https://mail.google.com', domain: 'mail.google.com', letter: 'M', bg: 'linear-gradient(160deg, #ff7a6b, #d93025)' },
-        { name: 'GitHub', url: 'https://github.com', domain: 'github.com', letter: 'G', bg: 'linear-gradient(160deg, #4b5563, #1f2937)' },
-        { name: 'Wikipedia', url: 'https://www.wikipedia.org', domain: 'wikipedia.org', letter: 'W', bg: 'linear-gradient(160deg, #8a8f98, #54595d)' },
-        { name: 'Reddit', url: 'https://www.reddit.com', domain: 'reddit.com', letter: 'R', bg: 'linear-gradient(160deg, #ff7a3d, #ff4500)' },
-        { name: 'X', url: 'https://x.com', domain: 'x.com', letter: 'X', bg: 'linear-gradient(160deg, #3a3a3c, #111111)' },
-        { name: 'DuckDuckGo', url: 'https://duckduckgo.com', domain: 'duckduckgo.com', letter: 'D', bg: 'linear-gradient(160deg, #ff8d6b, #de5833)' },
-        { name: 'Amazon', url: 'https://www.amazon.com', domain: 'amazon.com', letter: 'A', bg: 'linear-gradient(160deg, #ffbe4d, #f59e0b)' },
-        { name: 'Netflix', url: 'https://www.netflix.com', domain: 'netflix.com', letter: 'N', bg: 'linear-gradient(160deg, #ff4a4a, #d90429)' }
+      /* ---------- Search bar with engine picker ---------- */
+
+      const searchForm = document.getElementById('search-form')
+      const searchInput = document.getElementById('search-input')
+      const engineSelect = document.getElementById('engine-select')
+
+      const FALLBACK_ENGINES = [
+        { id: 'ddg', name: 'DuckDuckGo', template: 'https://duckduckgo.com/?q=%s' },
+        { id: 'google', name: 'Google', template: 'https://www.google.com/search?q=%s' },
+        { id: 'bing', name: 'Bing', template: 'https://www.bing.com/search?q=%s' },
+        { id: 'brave', name: 'Brave Search', template: 'https://search.brave.com/search?q=%s' },
+        { id: 'startpage', name: 'Startpage', template: 'https://www.startpage.com/sp/search?query=%s' }
       ]
 
-      const grid = document.getElementById('grid')
+      let engines = FALLBACK_ENGINES.slice()
+      let currentEngineId = 'ddg'
 
-      for (const fav of favorites) {
-        const link = document.createElement('a')
-        link.className = 'fav'
-        link.href = fav.url
-        link.title = fav.url
-
-        const tile = document.createElement('div')
-        tile.className = 'tile'
-        tile.style.setProperty('--tile-bg', fav.bg)
-
-        const letter = document.createElement('span')
-        letter.className = 'letter'
-        letter.textContent = fav.letter
-        tile.appendChild(letter)
-
-        const img = new Image()
-        img.alt = ''
-        img.draggable = false
-        img.addEventListener('load', () => tile.classList.add('has-icon'))
-        img.addEventListener('error', () => img.remove())
-        img.src = 'https://icons.duckduckgo.com/ip3/' + fav.domain + '.ico'
-        tile.appendChild(img)
-
-        const label = document.createElement('span')
-        label.className = 'label'
-        label.textContent = fav.name
-
-        link.appendChild(tile)
-        link.appendChild(label)
-        grid.appendChild(link)
+      function populateEngines(list, selectedId) {
+        if (Array.isArray(list) && list.length > 0) engines = list
+        engineSelect.textContent = ''
+        for (const engine of engines) {
+          const option = document.createElement('option')
+          option.value = engine.id
+          option.textContent = engine.name
+          engineSelect.appendChild(option)
+        }
+        const exists = engines.some((engine) => engine.id === selectedId)
+        currentEngineId = exists ? selectedId : engines[0].id
+        engineSelect.value = currentEngineId
       }
 
-      // Theme: read the saved setting, then follow live theme broadcasts from the browser.
+      function buildSearchUrl(query) {
+        const engine = engines.find((entry) => entry.id === currentEngineId) || engines[0]
+        const template = engine ? engine.template : 'https://duckduckgo.com/?q=%s'
+        const raw = query.trim()
+
+        // Typing a full address or a bare domain goes straight there.
+        if (/^https?:\/\//i.test(raw)) return raw
+        if (!/\s/.test(raw) && /^(localhost|[\w-]+(\.[\w-]+)+(:\d+)?)(\/.*)?$/i.test(raw)) {
+          return 'https://' + raw
+        }
+
+        return template.includes('%s') ? template.replace('%s', encodeURIComponent(raw)) : template + encodeURIComponent(raw)
+      }
+
+      searchForm.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const query = searchInput.value.trim()
+        if (!query) {
+          searchInput.focus()
+          return
+        }
+        const target = buildSearchUrl(query)
+        if (target) window.location.href = target
+      })
+
+      engineSelect.addEventListener('change', () => {
+        currentEngineId = engineSelect.value
+        if (api && typeof api.updateSettings === 'function') {
+          api.updateSettings({ searchEngine: currentEngineId }).catch(() => {})
+        }
+      })
+
+      if (api && typeof api.getData === 'function') {
+        api
+          .getData()
+          .then((data) => {
+            const list = data && Array.isArray(data.searchEngines) ? data.searchEngines : FALLBACK_ENGINES
+            const selected = data && data.settings && data.settings.searchEngine ? data.settings.searchEngine : 'ddg'
+            populateEngines(list, selected)
+          })
+          .catch(() => populateEngines(FALLBACK_ENGINES, 'ddg'))
+      } else {
+        populateEngines(FALLBACK_ENGINES, 'ddg')
+      }
+
+      /* ---------- Favorites ---------- */
+
+      const grid = document.getElementById('grid')
+      let favorites = []
+
+      function domainFor(url) {
+        try {
+          return new URL(url).hostname
+        } catch {
+          return ''
+        }
+      }
+
+      function letterFor(name, url) {
+        const source = (name || domainFor(url) || '?').replace(/^www\./i, '').trim()
+        return (source.charAt(0) || '?').toUpperCase()
+      }
+
+      function renderFavorites() {
+        grid.textContent = ''
+
+        for (const fav of favorites) {
+          const wrap = document.createElement('div')
+          wrap.className = 'fav-wrap'
+
+          const link = document.createElement('a')
+          link.className = 'fav'
+          link.href = fav.url
+          link.title = fav.url
+
+          const tile = document.createElement('div')
+          tile.className = 'tile'
+          tile.style.setProperty('--tile-bg', fav.color || '#8e8e93')
+
+          const letter = document.createElement('span')
+          letter.className = 'letter'
+          letter.textContent = letterFor(fav.name, fav.url)
+          tile.appendChild(letter)
+
+          const domain = domainFor(fav.url)
+          if (domain) {
+            const img = new Image()
+            img.alt = ''
+            img.draggable = false
+            img.addEventListener('load', () => tile.classList.add('has-icon'))
+            img.addEventListener('error', () => img.remove())
+            img.src = 'https://icons.duckduckgo.com/ip3/' + domain + '.ico'
+            tile.appendChild(img)
+          }
+
+          const label = document.createElement('span')
+          label.className = 'label'
+          label.textContent = fav.name
+
+          link.appendChild(tile)
+          link.appendChild(label)
+
+          const del = document.createElement('button')
+          del.type = 'button'
+          del.className = 'fav-del'
+          del.title = 'Remove ' + fav.name
+          del.setAttribute('aria-label', 'Remove ' + fav.name)
+          del.innerHTML =
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+          del.addEventListener('click', (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            removeFavorite(fav)
+          })
+
+          wrap.appendChild(link)
+          wrap.appendChild(del)
+          grid.appendChild(wrap)
+        }
+
+        const add = document.createElement('button')
+        add.type = 'button'
+        add.className = 'fav add-fav'
+        add.id = 'add-favorite'
+        add.title = 'Add favorite'
+        add.innerHTML =
+          '<div class="tile add-tile"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></div>' +
+          '<span class="label">Add favorite</span>'
+        add.addEventListener('click', openAddDialog)
+        grid.appendChild(add)
+      }
+
+      function removeFavorite(fav) {
+        if (!api || typeof api.removeFavorite !== 'function') return
+        api
+          .removeFavorite(fav.id)
+          .then((result) => {
+            if (result && Array.isArray(result.favorites)) {
+              favorites = result.favorites
+              renderFavorites()
+            }
+          })
+          .catch(() => {})
+      }
+
+      /* ---------- Add favorite dialog ---------- */
+
+      const favModal = document.getElementById('fav-modal')
+      const favForm = document.getElementById('fav-form')
+      const favName = document.getElementById('fav-name')
+      const favUrl = document.getElementById('fav-url')
+      const favError = document.getElementById('fav-error')
+      const favCancel = document.getElementById('fav-cancel')
+
+      function showFavError(message) {
+        favError.textContent = message
+        favError.hidden = false
+      }
+
+      function openAddDialog() {
+        favForm.reset()
+        favError.hidden = true
+        favModal.hidden = false
+        favName.focus()
+      }
+
+      function closeAddDialog() {
+        favModal.hidden = true
+      }
+
+      favCancel.addEventListener('click', closeAddDialog)
+      favModal.addEventListener('pointerdown', (event) => {
+        if (event.target === favModal) closeAddDialog()
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !favModal.hidden) closeAddDialog()
+      })
+
+      favForm.addEventListener('submit', (event) => {
+        event.preventDefault()
+        if (!api || typeof api.addFavorite !== 'function') return
+        const name = favName.value
+        const url = favUrl.value
+        if (!url.trim()) {
+          showFavError('Enter a website address, for example example.com')
+          favUrl.focus()
+          return
+        }
+        api
+          .addFavorite(name, url)
+          .then((result) => {
+            if (result && result.ok) {
+              favorites = result.favorites
+              renderFavorites()
+              closeAddDialog()
+            } else {
+              showFavError((result && result.error) || 'Could not add that favorite')
+            }
+          })
+          .catch(() => showFavError('Could not add that favorite'))
+      })
+
+      /* ---------- Picture background ---------- */
+
+      const bgAddBtn = document.getElementById('bg-add-btn')
+      const bgAddLabel = document.getElementById('bg-add-label')
+      const bgRemoveBtn = document.getElementById('bg-remove-btn')
+
+      function applyBackground(url) {
+        const hasBg = !!url
+        if (hasBg) {
+          document.documentElement.style.setProperty('--bg-image', 'url("' + String(url).replace(/"/g, '%22') + '")')
+        } else {
+          document.documentElement.style.removeProperty('--bg-image')
+        }
+        document.body.classList.toggle('has-bg', hasBg)
+        bgAddLabel.textContent = hasBg ? 'Change background' : 'Add background'
+        bgRemoveBtn.hidden = !hasBg
+      }
+
+      bgAddBtn.addEventListener('click', () => {
+        if (!api || typeof api.chooseStartBackground !== 'function') return
+        api
+          .chooseStartBackground()
+          .then((result) => {
+            if (!result) return
+            if (result.ok) applyBackground(result.url || null)
+            else if (!result.canceled && result.error) window.alert(result.error)
+          })
+          .catch(() => {})
+      })
+
+      bgRemoveBtn.addEventListener('click', () => {
+        if (!api || typeof api.clearStartBackground !== 'function') return
+        api
+          .clearStartBackground()
+          .then(() => applyBackground(null))
+          .catch(() => {})
+      })
+
+      /* ---------- Initial load ---------- */
+
+      if (api && typeof api.getFavorites === 'function') {
+        api
+          .getFavorites()
+          .then((list) => {
+            favorites = Array.isArray(list) ? list : []
+            renderFavorites()
+          })
+          .catch(() => renderFavorites())
+      } else {
+        renderFavorites()
+      }
+
+      if (api && typeof api.getStartBackground === 'function') {
+        api
+          .getStartBackground()
+          .then((result) => applyBackground(result && result.url ? result.url : null))
+          .catch(() => applyBackground(null))
+      }
+
+      /* ---------- Theme: read the saved setting, then follow live broadcasts ---------- */
+
       ;(function () {
-        const api = window.trafficInternal
-        if (!api) return
+        const themeApi = window.trafficInternal
+        if (!themeApi) return
         const resolve = (setting) =>
           setting === 'system'
             ? window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -464,12 +1425,12 @@
         const apply = (theme) => {
           document.documentElement.dataset.theme = ['dark', 'midnight', 'sand'].includes(theme) ? theme : 'light'
         }
-        api
+        themeApi
           .getData()
           .then((data) => apply(resolve(data && data.settings ? data.settings.theme : 'light')))
           .catch(() => {})
-        if (typeof api.onThemeChange === 'function') {
-          api.onThemeChange((theme) => apply(theme))
+        if (typeof themeApi.onThemeChange === 'function') {
+          themeApi.onThemeChange((theme) => apply(theme))
         }
       })()
     </script>

@@ -2,11 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { ShieldOverlay } from './components/Shield'
+import { DownloadsPanel } from './components/DownloadsPanel'
+import { ExtensionsPanel } from './components/ExtensionsPanel'
+import { SiteInfoPanel } from './components/SiteInfoPanel'
 import './styles/app.css'
 
 const overlay = new URLSearchParams(window.location.search).get('overlay')
 
-if (overlay === 'shield') {
+if (overlay) {
   document.documentElement.classList.add('overlay-mode')
 }
 
@@ -23,5 +26,17 @@ void window.traffic.theme
 window.traffic.theme.onState(applyTheme)
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>{overlay === 'shield' ? <ShieldOverlay /> : <App />}</StrictMode>
+  <StrictMode>
+    {overlay === 'shield' ? (
+      <ShieldOverlay />
+    ) : overlay === 'downloads-panel' ? (
+      <DownloadsPanel />
+    ) : overlay === 'extensions-panel' ? (
+      <ExtensionsPanel />
+    ) : overlay === 'siteinfo-panel' ? (
+      <SiteInfoPanel />
+    ) : (
+      <App />
+    )}
+  </StrictMode>
 )

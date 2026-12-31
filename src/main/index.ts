@@ -23,6 +23,7 @@ if (!gotLock) {
 
 registerPrivilegedSchemes()
 
+const controllers = new Set<WindowController>()
 let controller: WindowController | null = null
 let privacyEngine: PrivacyEngine | null = null
 let downloadManager: DownloadManager | null = null
@@ -31,6 +32,24 @@ let bookmarkStore: BookmarkStore | null = null
 let zoomStore: ZoomStore | null = null
 let webAppManager: WebAppManager | null = null
 let extensionManager: ExtensionManager | null = null
+
+function createWindow(options?: { privateWindow?: boolean }): WindowController | null {
+  if (!privacyEngine || !downloadManager || !historyStore || !bookmarkStore || !zoomStore || !webAppManager || !extensionManager) return null
+  const c = new WindowController(
+    privacyEngine,
+    downloadManager,
+    historyStore,
+    bookmarkStore,
+    zoomStore,
+    webAppManager,
+    extensionManager,
+    { privateWindow: !!options?.privateWindow, onNewPrivateWindow: () => c.tabs?.createPrivate() }
+  )
+  controllers.add(c)
+  c.create()
+  if (!options?.privateWindow) controller = c
+  return c
+}
 
 app.on('second-instance', () => {
   controller?.focus()
@@ -66,40 +85,14 @@ app.whenReady().then(async () => {
   // Extensions must be loaded into the (persistent) default session before tabs open.
   await extensionManager.init(session.defaultSession)
 
-  controller = new WindowController(
-    privacyEngine,
-    downloadManager,
-    historyStore,
-    bookmarkStore,
-    zoomStore,
-    webAppManager,
-    extensionManager
-  )
-  controller.create()
+  createWindow()
 })
 
 app.on('activate', () => {
   if (controller?.win) {
     controller.focus()
-  } else if (
-    privacyEngine &&
-    downloadManager &&
-    historyStore &&
-    bookmarkStore &&
-    zoomStore &&
-    webAppManager &&
-    extensionManager
-  ) {
-    controller = new WindowController(
-      privacyEngine,
-      downloadManager,
-      historyStore,
-      bookmarkStore,
-      zoomStore,
-      webAppManager,
-      extensionManager
-    )
-    controller.create()
+  } else {
+    createWindow()
   }
 })
 

@@ -3,19 +3,9 @@ import type { DownloadItem, Session } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
+import type { DownloadInfo } from '@shared/types'
 
-export type DownloadStatus = 'progressing' | 'completed' | 'cancelled' | 'interrupted'
-
-export interface DownloadInfo {
-  id: string
-  filename: string
-  url: string
-  savePath: string
-  state: DownloadStatus
-  receivedBytes: number
-  totalBytes: number
-  startedAt: number
-}
+export type { DownloadInfo, DownloadStatus } from '@shared/types'
 
 interface Entry {
   info: DownloadInfo

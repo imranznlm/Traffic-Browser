@@ -8,6 +8,7 @@ import type { Rect, TabAction, TabGroupInfo, TabsSnapshot, TabState, ZoomAction 
 import type { PrivacyEngine } from './privacy'
 import type { ZoomStore } from './zoom'
 import { getSettings } from './settings'
+import { DEFAULT_ALLOWED_PERMISSIONS, originOf, permissionStore } from './permissions'
 
 interface Tab {
   id: string
@@ -93,12 +94,26 @@ export class TabManager {
       .replace(/\sElectron\/[\d.]+/g, '')
     target.setUserAgent(ua)
 
-    // Sensible default until the permission prompt UI exists: allow only harmless permissions.
-    const allowed = new Set(['fullscreen', 'clipboard-sanitized-write'])
-    target.setPermissionRequestHandler((_wc, permission, callback) => {
-      callback(allowed.has(permission))
+    // Per-site decisions come from the site information panel (lock icon in the address bar).
+    // Undecided sensitive permissions are denied; harmless ones are always allowed.
+    target.setPermissionRequestHandler((wc, permission, callback, details) => {
+      const origin = originOf(details?.requestingUrl) || originOf(wc?.getURL())
+      if (origin) {
+        const decision = permissionStore.get(origin, permission)
+        if (decision === 'allow') return callback(true)
+        if (decision === 'block') return callback(false)
+      }
+      callback(DEFAULT_ALLOWED_PERMISSIONS.has(permission))
     })
-    target.setPermissionCheckHandler((_wc, permission) => allowed.has(permission))
+    target.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
+      const origin = originOf(requestingOrigin) || originOf(wc?.getURL())
+      if (origin) {
+        const decision = permissionStore.get(origin, permission)
+        if (decision === 'allow') return true
+        if (decision === 'block') return false
+      }
+      return DEFAULT_ALLOWED_PERMISSIONS.has(permission)
+    })
   }
 
   create(url: string = START_URL, options: { activate?: boolean; isPrivate?: boolean } = {}): string {
@@ -162,6 +177,13 @@ export class TabManager {
     })
     view.setBackgroundColor(isPrivate ? '#1c1b29' : '#ffffff')
     view.setVisible(false)
+    try {
+      // Electron disables visual pinch zoom by default. Enable pinch-to-zoom up to
+      // 500%; the minimum must stay at 1 or Chromium initializes the page zoomed out.
+      void view.webContents.setVisualZoomLevelLimits(1, 5).catch(() => {})
+    } catch {
+      // not fatal
+    }
     try {
       // Don't expose local IPs through WebRTC.
       view.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
@@ -327,7 +349,22 @@ export class TabManager {
 
     this.layout()
     next.view?.setVisible(true)
-    if (!this.win.isDestroyed()) next.view?.webContents.focus()
+    // Keep focus in the chrome omnibox for new/start tabs so the user can type immediately.
+    // For normal pages, focus the web content so keyboard/scroll works as expected.
+    const isStart = next.state.url === START_URL || next.state.url === '' || next.state.url === 'about:blank'
+    if (!this.win.isDestroyed()) {
+      if (isStart) {
+        this.win.webContents.focus()
+        this.win.webContents.send('shortcut', 'focus-omnibox')
+        setTimeout(() => {
+          if (this.win.isDestroyed()) return
+          this.win.webContents.focus()
+          this.win.webContents.send('shortcut', 'focus-omnibox')
+        }, 60)
+      } else {
+        next.view?.webContents.focus()
+      }
+    }
     this.emit()
     this.hooks.onTabsChanged()
   }
@@ -1028,6 +1065,12 @@ export class TabManager {
     if (ctrl && input.shift && key === 't') {
       event.preventDefault()
       this.reopenClosed()
+      return
+    }
+
+    if (ctrl && input.shift && key === 'n') {
+      event.preventDefault()
+      this.win.webContents.send('shortcut', 'new-private-window')
       return
     }
 

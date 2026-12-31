@@ -7,13 +7,11 @@
     <style>
       :root {
         color-scheme: light;
-        --text: #1c1c1e;
-        --secondary: #636366;
+        --text: #1d1d1f;
+        --secondary: #6e6e73;
         --tertiary: #8e8e93;
-        --accent: #0a84ff;
-        --font:
-          'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
-          system-ui, sans-serif;
+        --accent: #007aff;
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       }
 
       * {
@@ -29,26 +27,14 @@
       body {
         font-family: var(--font);
         color: var(--text);
-        background: #eef1f6;
+        background: #f5f5f7;
         display: flex;
         justify-content: center;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
       }
 
-      body::before {
-        content: '';
-        position: fixed;
-        inset: -20%;
-        z-index: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.36) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.32) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.24) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.28) 0%, transparent 70%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
-      }
+      body::before { content: none; }
 
       main {
         position: relative;
@@ -73,10 +59,8 @@
         align-items: center;
         justify-content: center;
         color: #fff;
-        background: linear-gradient(160deg, #4da3ff 0%, #0a7cff 55%, #0060df 100%);
-        box-shadow:
-          0 6px 16px rgba(10, 124, 255, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        background: rgba(0,122,255,0.1); color: #007aff;
+        box-shadow: none;
       }
 
       .page-icon svg {
@@ -108,13 +92,10 @@
       .card {
         border-radius: 18px;
         padding: 4px 18px;
-        background: rgba(255, 255, 255, 0.8);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        backdrop-filter: blur(24px) saturate(1.4);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-          0 1px 2px rgba(16, 24, 40, 0.04),
-          0 10px 30px rgba(16, 24, 40, 0.07);
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none; border: 1px solid rgba(0,0,0,0.1);
       }
 
       .row {
@@ -316,11 +297,11 @@
       :root {
         --page-bg: #eef1f6;
         --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(110, 168, 255, 0.36) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(186, 160, 255, 0.32) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 168, 205, 0.24) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(120, 226, 197, 0.28) 0%, transparent 70%),
-          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 100%);
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+          #8e8e93;
         --card-bg: rgba(255, 255, 255, 0.8);
         --card-shadow:
           inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 40, 0.04),
@@ -343,9 +324,7 @@
         background: var(--page-bg);
       }
 
-      body::before {
-        background: var(--page-mesh);
-      }
+      body::before { content: none; }
 
       .card {
         background: var(--card-bg);
@@ -387,14 +366,14 @@
         --text: #f2f2f7;
         --secondary: #a6a6ae;
         --tertiary: #7c7c84;
-        --accent: #0a84ff;
+        --accent: #007aff;
         --page-bg: #14161b;
         --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(46, 104, 255, 0.24) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(140, 92, 255, 0.2) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 90, 160, 0.12) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(30, 190, 150, 0.14) 0%, transparent 70%),
-          linear-gradient(180deg, #171a21 0%, #101217 100%);
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+          #8e8e93;
         --card-bg: rgba(38, 38, 45, 0.72);
         --card-shadow:
           inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -420,11 +399,11 @@
         --accent: #7aa2ff;
         --page-bg: #0b1020;
         --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(64, 110, 255, 0.3) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(120, 80, 255, 0.24) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(0, 180, 220, 0.14) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(80, 60, 200, 0.2) 0%, transparent 70%),
-          linear-gradient(180deg, #0f1528 0%, #080c18 100%);
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+          #8e8e93;
         --card-bg: rgba(22, 29, 46, 0.74);
         --card-shadow:
           inset 0 0 0 1px rgba(140, 165, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -449,11 +428,11 @@
         --accent: #c2703d;
         --page-bg: #f5eee3;
         --page-mesh:
-          radial-gradient(46% 42% at 14% 8%, rgba(255, 190, 120, 0.36) 0%, transparent 70%),
-          radial-gradient(40% 40% at 88% 12%, rgba(240, 160, 120, 0.26) 0%, transparent 70%),
-          radial-gradient(44% 42% at 82% 92%, rgba(255, 210, 150, 0.28) 0%, transparent 70%),
-          radial-gradient(46% 44% at 12% 88%, rgba(200, 220, 180, 0.3) 0%, transparent 70%),
-          linear-gradient(180deg, #faf5ee 0%, #f1e8db 100%);
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+ 0%, transparent 70%),
+          #8e8e93;
         --card-bg: rgba(255, 252, 247, 0.76);
         --card-shadow:
           inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(90, 60, 30, 0.05),
@@ -620,7 +599,7 @@
       }
 
       .tp-light .tp-chrome {
-        background: linear-gradient(180deg, #f7f8fa, #eef0f4);
+        background: #f5f5f7;
         border-bottom-color: rgba(60, 60, 67, 0.12);
       }
       .tp-light .tp-tab {
@@ -632,7 +611,7 @@
         box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.1);
       }
       .tp-light .tp-page {
-        background: linear-gradient(160deg, #eef3fb, #e7ecf5);
+        background: #eef1f6;
       }
       .tp-light .tp-tile {
         background: rgba(255, 255, 255, 0.95);
@@ -640,7 +619,7 @@
       }
 
       .tp-dark .tp-chrome {
-        background: linear-gradient(180deg, #2b2b30, #232328);
+        background: #1c1c1e;
         border-bottom-color: rgba(255, 255, 255, 0.08);
       }
       .tp-dark .tp-tab {
@@ -652,14 +631,14 @@
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
       }
       .tp-dark .tp-page {
-        background: linear-gradient(160deg, #181a20, #101217);
+        background: #1c1c1e;
       }
       .tp-dark .tp-tile {
         background: rgba(255, 255, 255, 0.14);
       }
 
       .tp-midnight .tp-chrome {
-        background: linear-gradient(180deg, #1b2233, #141a28);
+        background: #141a28;
         border-bottom-color: rgba(140, 165, 255, 0.13);
       }
       .tp-midnight .tp-tab {
@@ -671,14 +650,14 @@
         box-shadow: inset 0 0 0 1px rgba(140, 165, 255, 0.14);
       }
       .tp-midnight .tp-page {
-        background: linear-gradient(160deg, #101731, #080c18);
+        background: #141a28;
       }
       .tp-midnight .tp-tile {
         background: rgba(140, 165, 255, 0.22);
       }
 
       .tp-sand .tp-chrome {
-        background: linear-gradient(180deg, #faf5ee, #f3ebdf);
+        background: #f5f5f7;
         border-bottom-color: rgba(120, 90, 50, 0.15);
       }
       .tp-sand .tp-tab {
@@ -690,7 +669,7 @@
         box-shadow: inset 0 0 0 1px rgba(120, 90, 50, 0.14);
       }
       .tp-sand .tp-page {
-        background: linear-gradient(160deg, #f8f1e6, #f0e6d8);
+        background: #f4ecdf;
       }
       .tp-sand .tp-tile {
         background: rgba(255, 252, 247, 0.95);
@@ -698,23 +677,86 @@
       }
 
       .tp-auto .tp-chrome {
-        background: linear-gradient(100deg, #f7f8fa 0 50%, #2b2b30 50% 100%);
+        background: #f5f5f7;
         border-bottom-color: rgba(120, 120, 128, 0.28);
       }
       .tp-auto .tp-tab {
-        background: linear-gradient(100deg, #ffffff 0 50%, #3a3a40 50% 100%);
+        background: #f2f2f4;
       }
       .tp-auto .tp-omni {
-        background: linear-gradient(100deg, rgba(255, 255, 255, 0.92) 0 50%, rgba(255, 255, 255, 0.12) 50% 100%);
+        background: #8e8e93;
         box-shadow: inset 0 0 0 1px rgba(120, 120, 128, 0.25);
       }
       .tp-auto .tp-page {
-        background: linear-gradient(100deg, #e9eef6 0 50%, #14161b 50% 100%);
+        background: #f5f5f7;
       }
       .tp-auto .tp-tile {
-        background: linear-gradient(100deg, rgba(255, 255, 255, 0.95) 0 50%, rgba(255, 255, 255, 0.16) 50% 100%);
+        background: #8e8e93;
         box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
       }
+    
+      /* theme overrides */
+      html[data-theme='dark'], html[data-theme='midnight'] {
+        color-scheme: dark;
+        --text: #f2f2f7;
+        --secondary: #a8a8ae;
+        --tertiary: #7c7c84;
+        --accent: #0a84ff;
+        --bg: #1c1c1e;
+        --surface: #2c2c2e;
+        --border: rgba(255,255,255,0.12);
+      }
+      html[data-theme='midnight'] {
+        --bg: #141a28;
+        --surface: #1c2336;
+        --accent: #7aa2ff;
+        --border: rgba(140,165,255,0.16);
+      }
+      html[data-theme='sand'] {
+        --bg: #f3ecdf;
+        --surface: #fffdf9;
+        --text: #2b2118;
+        --secondary: #7a6a58;
+        --tertiary: #a39582;
+        --accent: #c2703d;
+        --border: rgba(120,90,50,0.15);
+      }
+      html[data-theme='dark'] body, html[data-theme='midnight'] body { background: var(--bg); color: var(--text); }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext { background: transparent; }
+      html[data-theme='dark'] .card, html[data-theme='midnight'] .card,
+      html[data-theme='dark'] .list, html[data-theme='midnight'] .list,
+      html[data-theme='dark'] .empty, html[data-theme='midnight'] .empty { background: var(--surface); border-color: var(--border); }
+      html[data-theme='dark'] input, html[data-theme='midnight'] input,
+      html[data-theme='dark'] select, html[data-theme='midnight'] select,
+      html[data-theme='dark'] textarea, html[data-theme='midnight'] textarea {
+        background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border);
+      }
+      html[data-theme='dark'] .btn, html[data-theme='midnight'] .btn { background: rgba(255,255,255,0.08); color: var(--text); border-color: var(--border); }
+      html[data-theme='dark'] .btn:hover:not(:disabled), html[data-theme='midnight'] .btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+      html[data-theme='dark'] .btn.primary, html[data-theme='midnight'] .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+      html[data-theme='dark'] .item, html[data-theme='midnight'] .item,
+      html[data-theme='dark'] .ext, html[data-theme='midnight'] .ext,
+      html[data-theme='dark'] .row, html[data-theme='midnight'] .row,
+      html[data-theme='dark'] .setting-row, html[data-theme='midnight'] .setting-row { border-color: var(--border); }
+      html[data-theme='dark'] .item:hover, html[data-theme='midnight'] .item:hover { background: rgba(255,255,255,0.04); }
+      html[data-theme='dark'] .file-icon, html[data-theme='midnight'] .file-icon,
+      html[data-theme='dark'] .empty-icon, html[data-theme='midnight'] .empty-icon,
+      html[data-theme='dark'] .ext-icon, html[data-theme='midnight'] .ext-icon { background: rgba(10,132,255,0.16); color: var(--accent); }
+      html[data-theme='dark'] .pill, html[data-theme='midnight'] .pill { background: rgba(255,255,255,0.08); color: var(--secondary); }
+      html[data-theme='dark'] .badge, html[data-theme='midnight'] .badge { background: rgba(255,255,255,0.08); color: var(--secondary); border-color: var(--border); }
+      html[data-theme='dark'] .msg, html[data-theme='midnight'] .msg { background: rgba(255,69,58,0.12); border-color: rgba(255,69,58,0.25); color: #ffb3ae; }
+      html[data-theme='dark'] .msg.ok, html[data-theme='midnight'] .msg.ok { background: rgba(48,209,88,0.12); border-color: rgba(48,209,88,0.25); color: #9be7b0; }
+      html[data-theme='dark'] .progress, html[data-theme='midnight'] .progress { background: rgba(255,255,255,0.1); }
+      html[data-theme='dark'] .subtitle, html[data-theme='midnight'] .subtitle,
+      html[data-theme='dark'] .hint, html[data-theme='midnight'] .hint,
+      html[data-theme='dark'] .note, html[data-theme='midnight'] .note,
+      html[data-theme='dark'] .item-meta, html[data-theme='midnight'] .item-meta,
+      html[data-theme='dark'] .ext-desc, html[data-theme='midnight'] .ext-desc { color: var(--secondary); }
+      html[data-theme='dark'] .page-head, html[data-theme='midnight'] .page-head { border-color: var(--border); }
     </style>
   </head>
   <body>
@@ -1031,6 +1073,19 @@
         data = next
         render()
       })
+    </script>
+  
+    <script>
+      (function () {
+        const api = window.trafficInternal;
+        if (!api) return;
+        const resolve = (setting) => setting === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : (['dark', 'midnight', 'sand'].includes(setting) ? setting : 'light');
+        const apply = (theme) => { document.documentElement.dataset.theme = ['dark', 'midnight', 'sand'].includes(theme) ? theme : 'light'; };
+        if (api.getData) api.getData().then((data) => apply(resolve(data && data.settings ? data.settings.theme : 'light'))).catch(() => {});
+        if (api.onThemeChange) api.onThemeChange((theme) => apply(theme));
+      })();
     </script>
   </body>
 </html>

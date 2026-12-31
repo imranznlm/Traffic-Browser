@@ -83,7 +83,7 @@ export interface ExtensionAction {
 export type TabAction = 'back' | 'forward' | 'reload' | 'stop' | 'home'
 export type ZoomAction = 'in' | 'out' | 'reset'
 
-export type ShortcutName = 'focus-omnibox' | 'find' | 'close-find' | 'toggle-bookmark'
+export type ShortcutName = 'focus-omnibox' | 'find' | 'close-find' | 'toggle-bookmark' | 'new-private-window'
 
 export type InternalPage =
   | 'settings'
@@ -148,19 +148,99 @@ export interface ShieldApi {
 
 export interface MenuApi {
   show(x: number, y: number): Promise<void>
+  showShare(x: number, y: number): Promise<void>
 }
 
 export interface DownloadsIndicator {
   active: boolean
 }
 
+export type DownloadStatus = 'progressing' | 'completed' | 'cancelled' | 'interrupted'
+
+export interface DownloadInfo {
+  id: string
+  filename: string
+  url: string
+  savePath: string
+  state: DownloadStatus
+  receivedBytes: number
+  totalBytes: number
+  startedAt: number
+}
+
 export interface DownloadsApi {
   getState(): Promise<DownloadsIndicator>
   onState(cb: (state: DownloadsIndicator) => void): () => void
+  list(): Promise<DownloadInfo[]>
+  open(id: string): Promise<void>
+  showInFolder(id: string): Promise<void>
+  cancel(id: string): Promise<void>
+  togglePanel(): Promise<void>
+  closePanel(): Promise<void>
+  onPanel(cb: (open: boolean) => void): () => void
+}
+
+/** Lean view of an installed extension used by the toolbar popover. */
+export interface ExtensionSummary {
+  id: string
+  name: string
+  version: string
+  description: string
+  enabled: boolean
+  loaded: boolean
+  error: string | null
+  icon: string | null
+  actionIcon: string | null
+  actionTitle: string | null
+  popup: string | null
+}
+
+export interface ExtensionsApi {
+  getActions(): Promise<ExtensionAction[]>
+  openPopup(id: string, rect: Rect): Promise<void>
+  closePopup(): Promise<void>
+  onActions(cb: (actions: ExtensionAction[]) => void): () => void
+  list(): Promise<ExtensionSummary[]>
+  setEnabled(id: string, enabled: boolean): Promise<ExtensionSummary[]>
+  remove(id: string): Promise<ExtensionSummary[]>
+  togglePanel(): Promise<void>
+  closePanel(): Promise<void>
+  onPanel(cb: (open: boolean) => void): () => void
 }
 
 export interface InternalApi {
   open(page: InternalPage): Promise<void>
+}
+
+export type SitePermissionState = 'allow' | 'block' | 'default'
+
+export interface SitePermissionInfo {
+  id: string
+  label: string
+  description: string
+  state: SitePermissionState
+}
+
+export interface SiteInfo {
+  url: string
+  host: string
+  origin: string
+  protocol: string
+  secure: boolean
+  isPrivate: boolean
+  isInternal: boolean
+  blockedCount: number
+  cookieCount: number
+  permissions: SitePermissionInfo[]
+}
+
+export interface SiteInfoApi {
+  get(): Promise<SiteInfo | null>
+  setPermission(permission: string, state: SitePermissionState): Promise<SiteInfo | null>
+  clearData(): Promise<SiteInfo | null>
+  togglePanel(rect: Rect): Promise<void>
+  closePanel(): Promise<void>
+  onPanel(cb: (open: boolean) => void): () => void
 }
 
 export interface BookmarksApi {
@@ -183,6 +263,7 @@ export interface TrafficApi {
     toggleMaximize(): Promise<void>
     close(): Promise<void>
     getState(): Promise<WindowState>
+    newPrivate(): Promise<void>
     onState(cb: (state: WindowState) => void): () => void
   }
   tabs: {
@@ -204,6 +285,7 @@ export interface TrafficApi {
   shield: ShieldApi
   menu: MenuApi
   downloads: DownloadsApi
+  siteInfo: SiteInfoApi
   internal: InternalApi
   bookmarks: BookmarksApi
   find: FindApi
@@ -217,10 +299,5 @@ export interface TrafficApi {
     get(): Promise<ResolvedTheme>
     onState(cb: (theme: ResolvedTheme) => void): () => void
   }
-  extensions: {
-    getActions(): Promise<ExtensionAction[]>
-    openPopup(id: string, rect: Rect): Promise<void>
-    closePopup(): Promise<void>
-    onActions(cb: (actions: ExtensionAction[]) => void): () => void
-  }
+  extensions: ExtensionsApi
 }
